@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tactical Studio — 5대 리그 공수 전환 전술 보드</title>
+  <title>Tactical Studio — 5대 리그 공수 전환 & 수적 열세 전술 보드</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -30,6 +30,12 @@
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .dot.home { background: var(--home); }
     .dot.away { background: var(--away); }
+    .count-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+      background: #1e293b; color: var(--muted);
+    }
+    .count-badge.red { background: #dc2626; color: #fff; }
+
     select, button {
       background: #1e293b; color: var(--text); border: 1px solid var(--border);
       padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;
@@ -143,6 +149,7 @@
       padding: 7px 9px; border-radius: 5px;
     }
     .diag-item.warn { border-left-color: var(--warn); }
+    .diag-item.danger { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
     .diag-item.good { border-left-color: var(--accent); }
     .diag-item strong { color: #fff; }
     .diag-sub-btn {
@@ -151,7 +158,20 @@
     }
     .diag-sub-btn:hover { background: var(--accent); color: #052e16; }
 
-    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 155px; overflow-y: auto; }
+    /* 퇴장 버튼 & 명단 */
+    .redcard-btn {
+      margin-top: 7px; width: 100%; background: rgba(220, 38, 38, 0.18);
+      border: 1px solid #ef4444; color: #fca5a5; font-weight: 700; padding: 5px 8px;
+    }
+    .redcard-btn:hover { background: #dc2626; color: #fff; }
+    .sentoff-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .sentoff-chip {
+      font-size: 11px; padding: 3px 7px; border-radius: 5px;
+      background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; color: #fecaca; cursor: pointer;
+    }
+    .sentoff-chip:hover { background: #dc2626; color: #fff; }
+
+    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 145px; overflow-y: auto; }
     .bench-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 6px 8px; background: #1e293b; border-radius: 6px; font-size: 12px;
@@ -173,11 +193,13 @@
         <span class="dot home"></span><strong>홈</strong>
         <select id="homeLeague"></select>
         <select id="homeTeam"></select>
+        <span id="homeCountBadge" class="count-badge">11명</span>
       </div>
       <div class="team-group">
         <span class="dot away"></span><strong>원정</strong>
         <select id="awayLeague"></select>
         <select id="awayTeam"></select>
+        <span id="awayCountBadge" class="count-badge">11명</span>
       </div>
     </div>
   </header>
@@ -200,6 +222,9 @@
           <option value="4-2-3-1">4-2-3-1</option>
           <option value="3-4-2-1">3-4-2-1</option>
           <option value="4-4-2">4-4-2</option>
+          <option value="4-3-2">4-3-2 (10인)</option>
+          <option value="4-4-1">4-4-1 (10인)</option>
+          <option value="3-4-2">3-4-2 (10인)</option>
         </select>
         <label>수비</label>
         <select id="homeDefForm">
@@ -208,6 +233,9 @@
           <option value="5-4-1">5-4-1</option>
           <option value="4-3-3">4-3-3</option>
           <option value="4-2-3-1">4-2-3-1</option>
+          <option value="4-4-1">4-4-1 (10인)</option>
+          <option value="5-3-1">5-3-1 (10인)</option>
+          <option value="4-3-2">4-3-2 (10인)</option>
         </select>
         <select id="homeBlock" title="홈팀 수비 라인 높이">
           <option value="high">하이 프레스</option>
@@ -226,6 +254,9 @@
           <option value="4-2-3-1">4-2-3-1</option>
           <option value="3-4-2-1">3-4-2-1</option>
           <option value="4-4-2">4-4-2</option>
+          <option value="4-3-2">4-3-2 (10인)</option>
+          <option value="4-4-1">4-4-1 (10인)</option>
+          <option value="3-4-2">3-4-2 (10인)</option>
         </select>
         <label>수비</label>
         <select id="awayDefForm">
@@ -234,6 +265,9 @@
           <option value="5-4-1">5-4-1</option>
           <option value="4-3-3">4-3-3</option>
           <option value="4-2-3-1">4-2-3-1</option>
+          <option value="4-4-1">4-4-1 (10인)</option>
+          <option value="5-3-1">5-3-1 (10인)</option>
+          <option value="4-3-2">4-3-2 (10인)</option>
         </select>
         <select id="awayBlock" title="원정팀 수비 라인 높이">
           <option value="high">하이 프레스</option>
@@ -304,7 +338,7 @@
 
     <aside>
       <div class="card">
-        <h3>📊 팀 조직력 비교 <span style="font-size:11px; color:var(--muted);">선발 11인 평균</span></h3>
+        <h3>📊 팀 조직력 비교 <span style="font-size:11px; color:var(--muted);">필드 출전 평균</span></h3>
         <div id="teamStats"></div>
       </div>
 
@@ -320,22 +354,23 @@
       </div>
 
       <div class="card">
-        <h3>👤 선택 선수 & 벤치 교체</h3>
-        <div id="selectedInfo" style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          피치 위 선수를 클릭하면 능력치 확인 및 벤치 교체가 가능합니다.
+        <h3>👤 선택 선수 · 퇴장 & 교체</h3>
+        <div id="selectedInfo" style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          피치 위 선수를 클릭하면 능력치 확인, 퇴장 처리 및 벤치 교체가 가능합니다.
         </div>
-        <div class="bench-list" id="benchList"></div>
+        <div id="sentOffArea"></div>
+        <div class="bench-list" id="benchList" style="margin-top:8px;"></div>
       </div>
 
       <div class="card">
         <h3>💡 전술 메모 ("왜?")</h3>
-        <textarea id="tacticMemo" placeholder="예: 공격 시 풀백이 중앙으로 좁혀 3-2-5를 만들고, 볼을 뺏기면 즉시 4-4-2 미들 블록으로 전환한다."></textarea>
+        <textarea id="tacticMemo" placeholder="예: 퇴장 발생 후 4-4-1 미들 블록으로 전환해 중앙을 잠그고 원톱 역습을 노린다."></textarea>
       </div>
     </aside>
   </main>
 
   <script>
-    /* 공격 시(In-Possession) 기준 좌표 (홈팀 좌->우 공격 기준) */
+    /* 공격 시(In-Possession) 기준 좌표 (11인 + 10인 전용 포함) */
     const ATT_FORMATIONS = {
       "3-2-5": [
         {pos:"GK",x:11,y:50},
@@ -373,10 +408,29 @@
         {pos:"DF",x:34,y:14},{pos:"DF",x:29,y:38},{pos:"DF",x:29,y:62},{pos:"DF",x:34,y:86},
         {pos:"MF",x:56,y:13},{pos:"MF",x:50,y:38},{pos:"MF",x:50,y:62},{pos:"MF",x:56,y:87},
         {pos:"FW",x:73,y:37},{pos:"FW",x:73,y:63}
+      ],
+      /* 10인 전용 공격 포메이션 */
+      "4-3-2": [
+        {pos:"GK",x:10,y:50},
+        {pos:"DF",x:34,y:15},{pos:"DF",x:29,y:38},{pos:"DF",x:29,y:62},{pos:"DF",x:34,y:85},
+        {pos:"MF",x:52,y:26},{pos:"MF",x:48,y:50},{pos:"MF",x:52,y:74},
+        {pos:"FW",x:72,y:35},{pos:"FW",x:72,y:65}
+      ],
+      "4-4-1": [
+        {pos:"GK",x:10,y:50},
+        {pos:"DF",x:33,y:15},{pos:"DF",x:28,y:38},{pos:"DF",x:28,y:62},{pos:"DF",x:33,y:85},
+        {pos:"MF",x:55,y:14},{pos:"MF",x:49,y:38},{pos:"MF",x:49,y:62},{pos:"MF",x:55,y:86},
+        {pos:"FW",x:74,y:50}
+      ],
+      "3-4-2": [
+        {pos:"GK",x:10,y:50},
+        {pos:"DF",x:31,y:24},{pos:"DF",x:28,y:50},{pos:"DF",x:31,y:76},
+        {pos:"MF",x:54,y:12},{pos:"MF",x:48,y:38},{pos:"MF",x:48,y:62},{pos:"MF",x:54,y:88},
+        {pos:"FW",x:72,y:36},{pos:"FW",x:72,y:64}
       ]
     };
 
-    /* 수비 시(Out-of-Possession) 기준 좌표 (홈팀 좌측 골대 수비 기준, 미들 블록) */
+    /* 수비 시(Out-of-Possession) 기준 좌표 (11인 + 10인 전용 포함) */
     const DEF_FORMATIONS = {
       "4-4-2": [
         {pos:"GK",x:6,y:50},
@@ -408,15 +462,35 @@
         {pos:"MF",x:32,y:39},{pos:"MF",x:32,y:61},
         {pos:"MF",x:41,y:20},{pos:"MF",x:42,y:50},{pos:"MF",x:41,y:80},
         {pos:"FW",x:49,y:50}
+      ],
+      /* 10인 전용 수비 포메이션 */
+      "4-4-1": [
+        {pos:"GK",x:6,y:50},
+        {pos:"DF",x:21,y:18},{pos:"DF",x:19,y:39},{pos:"DF",x:19,y:61},{pos:"DF",x:21,y:82},
+        {pos:"MF",x:35,y:18},{pos:"MF",x:34,y:39},{pos:"MF",x:34,y:61},{pos:"MF",x:35,y:82},
+        {pos:"FW",x:48,y:50}
+      ],
+      "5-3-1": [
+        {pos:"GK",x:6,y:50},
+        {pos:"DF",x:21,y:12},{pos:"DF",x:19,y:31},{pos:"DF",x:18,y:50},{pos:"DF",x:19,y:69},{pos:"DF",x:21,y:88},
+        {pos:"MF",x:34,y:28},{pos:"MF",x:33,y:50},{pos:"MF",x:34,y:72},
+        {pos:"FW",x:46,y:50}
+      ],
+      "4-3-2": [
+        {pos:"GK",x:6,y:50},
+        {pos:"DF",x:22,y:18},{pos:"DF",x:20,y:39},{pos:"DF",x:20,y:61},{pos:"DF",x:22,y:82},
+        {pos:"MF",x:35,y:28},{pos:"MF",x:34,y:50},{pos:"MF",x:35,y:72},
+        {pos:"FW",x:47,y:38},{pos:"FW",x:47,y:62}
       ]
     };
 
+    const TEN_MAN_FORMS = new Set(["4-4-1", "5-3-1", "4-3-2", "3-4-2"]);
     const BLOCK_LABELS = { high: '하이 프레스', mid: '미들 블록', low: '로우 블록' };
     const LANE_NAMES = ['상단 측면(윙)', '상단 하프스페이스', '중앙 레인', '하단 하프스페이스', '하단 측면(윙)'];
 
     let db = {};
     let state = {
-      phase: 'home_att', // 'home_att' | 'away_att'
+      phase: 'home_att',
       home: { starters: [], bench: [] },
       away: { starters: [], bench: [] },
       ball: { x: 48, y: 50 },
@@ -435,6 +509,8 @@
     const statusMsg = document.getElementById('statusMsg');
     const memoEl = document.getElementById('tacticMemo');
     const diagTargetEl = document.getElementById('diagTarget');
+
+    const activeStarters = (side) => state[side].starters.filter(p => !p.redCard);
 
     async function init() {
       try {
@@ -493,26 +569,28 @@
       return { x: slot.x, y: slot.y };
     }
 
-    function assignSlotsByPos(starters, slots) {
-      const pool = starters.map((p, origIdx) => ({ p, origIdx }));
-      const result = new Array(starters.length);
+    function assignSlotsByPos(players, slots) {
+      const pool = players.map((p, idx) => ({ p, idx }));
+      const result = new Array(players.length);
       const usedSlots = new Array(slots.length).fill(false);
 
-      // 1차: 포지션 일치 우선 배정
       slots.forEach((slot, sIdx) => {
         const matchIdx = pool.findIndex(item => item.p.pos === slot.pos);
         if (matchIdx !== -1) {
           const item = pool.splice(matchIdx, 1)[0];
-          result[item.origIdx] = slot;
+          result[item.idx] = slot;
           usedSlots[sIdx] = true;
         }
       });
-      // 2차: 남은 슬롯 배정
       slots.forEach((slot, sIdx) => {
         if (!usedSlots[sIdx] && pool.length) {
           const item = pool.shift();
-          result[item.origIdx] = slot;
+          result[item.idx] = slot;
         }
+      });
+      // 만약 인원이 슬롯보다 많으면 마지막 슬롯 근처에 배치
+      pool.forEach(item => {
+        result[item.idx] = slots[slots.length - 1] || { pos: "MF", x: 50, y: 50 };
       });
       return result;
     }
@@ -521,7 +599,7 @@
       stopPlayback();
       const league = document.getElementById(side + 'League').value;
       const team = document.getElementById(side + 'Team').value;
-      const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p }));
+      const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p, redCard: false }));
       state[side].starters = rawPlayers.slice(0, 11);
       state[side].bench = rawPlayers.slice(11);
       if (state.selected?.side === side) state.selected = null;
@@ -536,14 +614,14 @@
 
       const attSlots = ATT_FORMATIONS[attName];
       const defSlots = DEF_FORMATIONS[defName];
-      const starters = state[side].starters;
+      const active = activeStarters(side);
 
-      const mappedAtt = assignSlotsByPos(starters, attSlots);
-      const mappedDef = assignSlotsByPos(starters, defSlots);
+      const mappedAtt = assignSlotsByPos(active, attSlots);
+      const mappedDef = assignSlotsByPos(active, defSlots);
 
-      starters.forEach((p, idx) => {
-        const aSlot = mappedAtt[idx] || attSlots[idx];
-        const dRaw = mappedDef[idx] || defSlots[idx];
+      active.forEach((p, idx) => {
+        const aSlot = mappedAtt[idx] || attSlots[Math.min(idx, attSlots.length - 1)];
+        const dRaw = mappedDef[idx] || defSlots[Math.min(idx, defSlots.length - 1)];
         const dSlot = applyBlockShift(dRaw, blockType);
 
         p.attX = side === 'home' ? aSlot.x : 100 - aSlot.x;
@@ -558,13 +636,12 @@
     function syncActiveCoords(animate = false) {
       ['home', 'away'].forEach(side => {
         const att = isAttacking(side);
-        state[side].starters.forEach(p => {
+        activeStarters(side).forEach(p => {
           p.x = att ? p.attX : p.defX;
           p.y = att ? p.attY : p.defY;
         });
       });
 
-      // 공도 공격 팀 쪽으로 자연스럽게 이동
       if (animate) {
         state.ball.x = state.phase === 'home_att' ? 54 : 46;
         state.ball.y = 50;
@@ -583,7 +660,7 @@
         const side = el.dataset.side;
         const idx = Number(el.dataset.idx);
         const p = state[side].starters[idx];
-        if (p) {
+        if (p && !p.redCard) {
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
         }
@@ -610,7 +687,45 @@
     document.getElementById('btnPhaseHomeAtt').onclick = () => setPhase('home_att');
     document.getElementById('btnPhaseAwayAtt').onclick = () => setPhase('away_att');
 
+    /* =========================
+       5-1: 퇴장 처리 & 복구 로직
+       ========================= */
+    window.toggleRedCard = function(side, idx, isRed) {
+      stopPlayback();
+      const p = state[side].starters[idx];
+      if (!p) return;
+      p.redCard = isRed;
+      if (isRed && state.selected?.side === side && state.selected?.index === idx) {
+        state.selected = null;
+      }
+
+      const count = activeStarters(side).length;
+      const attSel = document.getElementById(side + 'AttForm');
+      const defSel = document.getElementById(side + 'DefForm');
+
+      if (count === 10) {
+        if (!TEN_MAN_FORMS.has(attSel.value)) attSel.value = '4-3-2';
+        if (!TEN_MAN_FORMS.has(defSel.value)) defSel.value = '4-4-1';
+      } else if (count === 11) {
+        if (TEN_MAN_FORMS.has(attSel.value)) attSel.value = side === 'home' ? '3-2-5' : '2-3-5';
+        if (TEN_MAN_FORMS.has(defSel.value)) defSel.value = '4-4-2';
+      }
+
+      applyDualFormations(side, false);
+      renderAll();
+    };
+
+    function renderCountBadges() {
+      ['home', 'away'].forEach(side => {
+        const cnt = activeStarters(side).length;
+        const badge = document.getElementById(side + 'CountBadge');
+        badge.textContent = cnt < 11 ? `🟥 ${cnt}명` : `11명`;
+        badge.className = `count-badge ${cnt < 11 ? 'red' : ''}`;
+      });
+    }
+
     function renderAll() {
+      renderCountBadges();
       renderPlayers();
       renderBall();
       renderTeamStats();
@@ -629,6 +744,7 @@
       pitch.querySelectorAll('.player').forEach(el => el.remove());
       ['home', 'away'].forEach(side => {
         state[side].starters.forEach((p, idx) => {
+          if (p.redCard) return;
           const el = document.createElement('div');
           const isSel = state.selected && state.selected.side === side && state.selected.index === idx;
           el.className = `player ${side} ${isSel ? 'selected' : ''}`;
@@ -649,7 +765,6 @@
               if (Math.hypot(me.clientX - startX, me.clientY - startY) > 4) moved = true;
               p.x = Math.max(3, Math.min(97, ((me.clientX - rect.left) / rect.width) * 100));
               p.y = Math.max(4, Math.min(96, ((me.clientY - rect.top) / rect.height) * 100));
-              // 현재 활성 국면 좌표에 저장 (공격/수비 따로 기억)
               if (isAttacking(side)) { p.attX = p.x; p.attY = p.y; }
               else { p.defX = p.x; p.defY = p.y; }
               el.style.left = p.x + '%';
@@ -681,12 +796,14 @@
         { label: '수비력', key: 'def' },
         { label: '결정력', key: 'fin' }
       ];
+      const hActive = activeStarters('home');
+      const aActive = activeStarters('away');
       const hName = document.getElementById('homeTeam').value || '홈';
       const aName = document.getElementById('awayTeam').value || '원정';
 
       document.getElementById('teamStats').innerHTML = metrics.map(m => {
-        const hv = avgStat(state.home.starters, m.key);
-        const av = avgStat(state.away.starters, m.key);
+        const hv = avgStat(hActive, m.key);
+        const av = avgStat(aActive, m.key);
         return `
           <div class="stat-row">
             <span class="lbl">${m.label}</span>
@@ -696,17 +813,19 @@
             <strong style="color:var(--away); width:22px; text-align:right;">${av}</strong>
           </div>`;
       }).join('') + `<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px;">
-        <span>🔵 ${hName}</span><span>🔴 ${aName}</span></div>`;
+        <span>🔵 ${hName} (${hActive.length}명)</span><span>🔴 ${aName} (${aActive.length}명)</span></div>`;
     }
 
     function getActiveFormLabel(side) {
-      if (isAttacking(side)) return `공격 ${document.getElementById(side + 'AttForm').value}`;
+      const cnt = activeStarters(side).length;
+      const cntTag = cnt < 11 ? ` ${cnt}인` : '';
+      if (isAttacking(side)) return `공격 ${document.getElementById(side + 'AttForm').value}${cntTag}`;
       const defF = document.getElementById(side + 'DefForm').value;
       const blk = BLOCK_LABELS[document.getElementById(side + 'Block').value];
-      return `수비 ${defF}(${blk})`;
+      return `수비 ${defF}(${blk})${cntTag}`;
     }
 
-    /* 전술 자동 진단 엔진 */
+    /* 전술 자동 진단 엔진 (수적 열세·우위 반영) */
     function getLaneIndex(y) {
       if (y < 18) return 0;
       if (y < 36) return 1;
@@ -718,9 +837,9 @@
     function renderDiagnosis() {
       const mySide = diagTargetEl.value;
       const oppSide = mySide === 'home' ? 'away' : 'home';
-      const myStarters = state[mySide].starters;
+      const myStarters = activeStarters(mySide);
       const myBench = state[mySide].bench;
-      const oppStarters = state[oppSide].starters;
+      const oppStarters = activeStarters(oppSide);
       const box = document.getElementById('diagReport');
 
       if (!myStarters.length || !oppStarters.length) return;
@@ -737,6 +856,26 @@
       ];
       const best = [...diffs].sort((a, b) => b.diff - a.diff)[0];
       const worst = [...diffs].sort((a, b) => a.diff - b.diff)[0];
+
+      // 수적 불균형 진단 카드
+      let numHtml = '';
+      if (myStarters.length < oppStarters.length) {
+        const myBlk = document.getElementById(mySide + 'Block').value;
+        const blockWarn = (!isAttacking(mySide) && myBlk === 'high')
+          ? '⚠️ 현재 <b>하이 프레스</b>로 라인이 높아 배후 공간이 치명적입니다. <b>미들/로우 블록</b> 전환을 권장합니다.'
+          : '중앙 레인을 압축하는 <b>4-4-1 / 5-3-1</b> 블록을 유지하고, 측면은 의도적으로 내주며 원톱 역습을 노리세요.';
+        numHtml = `<div class="diag-item danger">
+          <strong>🟥 수적 열세 대응 (${myStarters.length} vs ${oppStarters.length})</strong><br/>${blockWarn}
+        </div>`;
+      } else if (myStarters.length > oppStarters.length) {
+        const oppBlk = document.getElementById(oppSide + 'Block').value;
+        const advTip = (oppBlk === 'high')
+          ? `상대가 ${oppStarters.length}명으로 무리하게 전방 압박 중입니다. 1차 압박만 벗겨내면 배후가 텅 빕니다.`
+          : `상대가 중앙을 좁혀 서므로 빠른 <b>좌우 전환</b>으로 반대편 측면·하프스페이스 2대1을 만드세요.`;
+        numHtml = `<div class="diag-item good">
+          <strong>🟩 수적 우위 공략 (${myStarters.length} vs ${oppStarters.length})</strong><br/>${advTip}
+        </div>`;
+      }
 
       let planText = '';
       if (isAttacking(mySide)) {
@@ -766,8 +905,8 @@
       let bestSwap = null;
       let bestGain = 0;
 
-      myStarters.forEach((sp, sIdx) => {
-        if (sp.pos === 'GK') return;
+      state[mySide].starters.forEach((sp, sIdx) => {
+        if (sp.redCard || sp.pos === 'GK') return;
         myBench.forEach((bp, bIdx) => {
           if (bp.pos !== sp.pos) return;
           const gain = bp[targetKey] - sp[targetKey];
@@ -791,6 +930,7 @@
         : `<div class="diag-item good"><strong>✅ 최적 선발 구성</strong><br/>현재 선발이 ${worst.label} 기준 최상입니다.</div>`;
 
       box.innerHTML = `
+        ${numHtml}
         <div class="diag-item">
           <strong>⚔️ ${myLabel} vs ${oppLabel}</strong><br/>${planText}
         </div>
@@ -803,9 +943,25 @@
 
     function renderInspector() {
       const info = document.getElementById('selectedInfo');
+      const sentOffArea = document.getElementById('sentOffArea');
       const benchList = document.getElementById('benchList');
+
+      // 퇴장 명단(클릭 시 복귀)
+      const sentOffChips = [];
+      ['home', 'away'].forEach(side => {
+        state[side].starters.forEach((p, idx) => {
+          if (p.redCard) {
+            const dot = side === 'home' ? '🔵' : '🔴';
+            sentOffChips.push(`<button class="sentoff-chip" onclick="toggleRedCard('${side}', ${idx}, false)" title="클릭하여 필드로 복귀">🟥 ${dot} ${p.name.split(' ').slice(-1)[0]} ↺</button>`);
+          }
+        });
+      });
+      sentOffArea.innerHTML = sentOffChips.length
+        ? `<div style="font-size:11px; color:#fca5a5; margin-top:4px;">퇴장 선수 (클릭 시 복귀):</div><div class="sentoff-wrap">${sentOffChips.join('')}</div>`
+        : '';
+
       if (!state.selected) {
-        info.innerHTML = '피치 위 선수를 클릭하면 능력치 확인 및 벤치 교체가 가능합니다.';
+        info.innerHTML = '피치 위 선수를 클릭하면 능력치 확인, 퇴장 처리 및 벤치 교체가 가능합니다.';
         benchList.innerHTML = '';
         return;
       }
@@ -821,7 +977,10 @@
           <span>FIN <b>${p.fin}</b></span>
           <span style="color:var(--muted);">${p.minutes}분</span>
         </div>
-        <div style="margin-top:7px; font-size:11px; color:var(--warn);">▼ 아래 벤치 선수를 클릭하면 즉시 교체됩니다</div>
+        <button class="redcard-btn" onclick="toggleRedCard('${side}', ${index}, true)">
+          🟥 이 선수 퇴장 처리 (수적 열세 테스트)
+        </button>
+        <div style="margin-top:8px; font-size:11px; color:var(--warn);">▼ 아래 벤치 선수를 클릭하면 즉시 교체됩니다</div>
       `;
 
       benchList.innerHTML = state[side].bench.map((bp, bIdx) => `
@@ -838,6 +997,7 @@
       const inP = state[side].bench[benchIdx];
       state[side].starters[starterIdx] = {
         ...inP,
+        redCard: false,
         x: outP.x, y: outP.y,
         attX: outP.attX, attY: outP.attY,
         defX: outP.defX, defY: outP.defY
@@ -896,8 +1056,8 @@
     function captureSnapshot() {
       return {
         phase: state.phase,
-        homePos: state.home.starters.map(p => ({ x: p.x, y: p.y })),
-        awayPos: state.away.starters.map(p => ({ x: p.x, y: p.y })),
+        homePos: state.home.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard })),
+        awayPos: state.away.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard })),
         ball: { x: state.ball.x, y: state.ball.y },
         drawings: state.drawings.map(d => ({ ...d })),
         memo: memoEl.value
@@ -914,10 +1074,18 @@
         document.getElementById('btnPhaseAwayAtt').className = `phase-btn ${kf.phase === 'away_att' ? 'away-active' : ''}`;
       }
       kf.homePos.forEach((pos, i) => {
-        if (state.home.starters[i]) { state.home.starters[i].x = pos.x; state.home.starters[i].y = pos.y; }
+        if (state.home.starters[i]) {
+          state.home.starters[i].x = pos.x;
+          state.home.starters[i].y = pos.y;
+          state.home.starters[i].redCard = !!pos.redCard;
+        }
       });
       kf.awayPos.forEach((pos, i) => {
-        if (state.away.starters[i]) { state.away.starters[i].x = pos.x; state.away.starters[i].y = pos.y; }
+        if (state.away.starters[i]) {
+          state.away.starters[i].x = pos.x;
+          state.away.starters[i].y = pos.y;
+          state.away.starters[i].redCard = !!pos.redCard;
+        }
       });
       state.ball = { ...kf.ball };
       state.drawings = kf.drawings.map(d => ({ ...d }));
@@ -995,10 +1163,6 @@
       let lastSeg = -1;
 
       applySnapshot(0);
-      const playerEls = {
-        home: Array.from(pitch.querySelectorAll('.player.home')),
-        away: Array.from(pitch.querySelectorAll('.player.away'))
-      };
 
       const step = (ts) => {
         if (!state.isPlaying) return;
@@ -1019,20 +1183,17 @@
 
         if (seg !== lastSeg) {
           lastSeg = seg;
-          state.activeScene = seg;
-          state.drawings = from.drawings.map(d => ({ ...d }));
-          memoEl.value = from.memo || '';
-          renderDrawings();
-          renderTimeline();
+          applySnapshot(seg);
         }
 
         ['home', 'away'].forEach(side => {
           const fromArr = side === 'home' ? from.homePos : from.awayPos;
           const toArr = side === 'home' ? to.homePos : to.awayPos;
-          playerEls[side].forEach((el, i) => {
-            if (!fromArr[i] || !toArr[i]) return;
-            el.style.left = (fromArr[i].x + (toArr[i].x - fromArr[i].x) * t) + '%';
-            el.style.top = (fromArr[i].y + (toArr[i].y - fromArr[i].y) * t) + '%';
+          pitch.querySelectorAll(`.player.${side}`).forEach(el => {
+            const idx = Number(el.dataset.idx);
+            if (!fromArr[idx] || !toArr[idx]) return;
+            el.style.left = (fromArr[idx].x + (toArr[idx].x - fromArr[idx].x) * t) + '%';
+            el.style.top = (fromArr[idx].y + (toArr[idx].y - fromArr[idx].y) * t) + '%';
           });
         });
 
@@ -1049,7 +1210,7 @@
       const hTeam = document.getElementById('homeTeam').value || 'Home';
       const aTeam = document.getElementById('awayTeam').value || 'Away';
       const payload = {
-        version: '2.0',
+        version: '2.1',
         savedAt: new Date().toISOString(),
         phase: state.phase,
         meta: {
@@ -1231,7 +1392,7 @@
       });
 
       ['home', 'away'].forEach(side => {
-        state[side].starters.forEach(p => {
+        activeStarters(side).forEach(p => {
           const px = (p.x / 100) * W;
           const py = HEADER_H + (p.y / 100) * PITCH_H;
           const r = 30;
