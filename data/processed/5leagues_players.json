@@ -1,0 +1,2444 @@
+{
+  "Bundesliga": {
+    "Bayer Leverkusen": [
+      {
+        "name": "Bayer Leverkusen DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2893,
+        "is_starter": true,
+        "pas": 63,
+        "def": 78,
+        "fin": 79
+      },
+      {
+        "name": "Bayer Leverkusen DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2883,
+        "is_starter": true,
+        "pas": 73,
+        "def": 73,
+        "fin": 76
+      },
+      {
+        "name": "Bayer Leverkusen GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 2780,
+        "is_starter": true,
+        "pas": 62,
+        "def": 71,
+        "fin": 59
+      },
+      {
+        "name": "Bayer Leverkusen FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2764,
+        "is_starter": true,
+        "pas": 65,
+        "def": 63,
+        "fin": 94
+      },
+      {
+        "name": "Bayer Leverkusen FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2343,
+        "is_starter": true,
+        "pas": 70,
+        "def": 58,
+        "fin": 85
+      },
+      {
+        "name": "Bayer Leverkusen MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2320,
+        "is_starter": true,
+        "pas": 78,
+        "def": 80,
+        "fin": 79
+      },
+      {
+        "name": "Bayer Leverkusen MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2279,
+        "is_starter": true,
+        "pas": 84,
+        "def": 88,
+        "fin": 76
+      },
+      {
+        "name": "Bayer Leverkusen DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2050,
+        "is_starter": true,
+        "pas": 66,
+        "def": 79,
+        "fin": 68
+      },
+      {
+        "name": "Bayer Leverkusen FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2046,
+        "is_starter": true,
+        "pas": 92,
+        "def": 61,
+        "fin": 90
+      },
+      {
+        "name": "Bayer Leverkusen MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1487,
+        "is_starter": true,
+        "pas": 89,
+        "def": 92,
+        "fin": 70
+      },
+      {
+        "name": "Bayer Leverkusen DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 1461,
+        "is_starter": true,
+        "pas": 66,
+        "def": 76,
+        "fin": 81
+      },
+      {
+        "name": "Bayer Leverkusen GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 867,
+        "is_starter": false,
+        "pas": 58,
+        "def": 60,
+        "fin": 72
+      },
+      {
+        "name": "Bayer Leverkusen DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 809,
+        "is_starter": false,
+        "pas": 84,
+        "def": 87,
+        "fin": 84
+      },
+      {
+        "name": "Bayer Leverkusen FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 763,
+        "is_starter": false,
+        "pas": 92,
+        "def": 68,
+        "fin": 86
+      },
+      {
+        "name": "Bayer Leverkusen MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 306,
+        "is_starter": false,
+        "pas": 77,
+        "def": 90,
+        "fin": 81
+      }
+    ],
+    "Bayern Munich": [
+      {
+        "name": "Bayern Munich DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2578,
+        "is_starter": true,
+        "pas": 75,
+        "def": 82,
+        "fin": 61
+      },
+      {
+        "name": "Bayern Munich MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 2500,
+        "is_starter": true,
+        "pas": 72,
+        "def": 92,
+        "fin": 69
+      },
+      {
+        "name": "Bayern Munich DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2316,
+        "is_starter": true,
+        "pas": 71,
+        "def": 72,
+        "fin": 67
+      },
+      {
+        "name": "Bayern Munich MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2223,
+        "is_starter": true,
+        "pas": 94,
+        "def": 93,
+        "fin": 69
+      },
+      {
+        "name": "Bayern Munich FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2180,
+        "is_starter": true,
+        "pas": 60,
+        "def": 68,
+        "fin": 85
+      },
+      {
+        "name": "Bayern Munich DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2115,
+        "is_starter": true,
+        "pas": 79,
+        "def": 85,
+        "fin": 75
+      },
+      {
+        "name": "Bayern Munich DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2111,
+        "is_starter": true,
+        "pas": 84,
+        "def": 80,
+        "fin": 78
+      },
+      {
+        "name": "Bayern Munich MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1914,
+        "is_starter": true,
+        "pas": 82,
+        "def": 80,
+        "fin": 70
+      },
+      {
+        "name": "Bayern Munich FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1820,
+        "is_starter": true,
+        "pas": 87,
+        "def": 68,
+        "fin": 88
+      },
+      {
+        "name": "Bayern Munich GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1622,
+        "is_starter": true,
+        "pas": 56,
+        "def": 60,
+        "fin": 67
+      },
+      {
+        "name": "Bayern Munich FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1516,
+        "is_starter": true,
+        "pas": 66,
+        "def": 61,
+        "fin": 92
+      },
+      {
+        "name": "Bayern Munich GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 938,
+        "is_starter": false,
+        "pas": 56,
+        "def": 62,
+        "fin": 82
+      },
+      {
+        "name": "Bayern Munich FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 934,
+        "is_starter": false,
+        "pas": 67,
+        "def": 58,
+        "fin": 93
+      },
+      {
+        "name": "Bayern Munich DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 438,
+        "is_starter": false,
+        "pas": 92,
+        "def": 79,
+        "fin": 74
+      },
+      {
+        "name": "Bayern Munich MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 429,
+        "is_starter": false,
+        "pas": 82,
+        "def": 71,
+        "fin": 61
+      }
+    ],
+    "Dortmund": [
+      {
+        "name": "Dortmund DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2854,
+        "is_starter": true,
+        "pas": 64,
+        "def": 72,
+        "fin": 77
+      },
+      {
+        "name": "Dortmund DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2844,
+        "is_starter": true,
+        "pas": 80,
+        "def": 95,
+        "fin": 67
+      },
+      {
+        "name": "Dortmund MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2787,
+        "is_starter": true,
+        "pas": 82,
+        "def": 89,
+        "fin": 77
+      },
+      {
+        "name": "Dortmund FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2698,
+        "is_starter": true,
+        "pas": 92,
+        "def": 55,
+        "fin": 90
+      },
+      {
+        "name": "Dortmund GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 2481,
+        "is_starter": true,
+        "pas": 57,
+        "def": 64,
+        "fin": 73
+      },
+      {
+        "name": "Dortmund FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2415,
+        "is_starter": true,
+        "pas": 90,
+        "def": 62,
+        "fin": 94
+      },
+      {
+        "name": "Dortmund DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2134,
+        "is_starter": true,
+        "pas": 66,
+        "def": 85,
+        "fin": 78
+      },
+      {
+        "name": "Dortmund DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2025,
+        "is_starter": true,
+        "pas": 72,
+        "def": 89,
+        "fin": 76
+      },
+      {
+        "name": "Dortmund MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1799,
+        "is_starter": true,
+        "pas": 64,
+        "def": 81,
+        "fin": 56
+      },
+      {
+        "name": "Dortmund FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1794,
+        "is_starter": true,
+        "pas": 71,
+        "def": 69,
+        "fin": 92
+      },
+      {
+        "name": "Dortmund MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1412,
+        "is_starter": true,
+        "pas": 91,
+        "def": 73,
+        "fin": 62
+      },
+      {
+        "name": "Dortmund GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 1112,
+        "is_starter": false,
+        "pas": 57,
+        "def": 60,
+        "fin": 80
+      },
+      {
+        "name": "Dortmund FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 1026,
+        "is_starter": false,
+        "pas": 95,
+        "def": 66,
+        "fin": 91
+      },
+      {
+        "name": "Dortmund MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 682,
+        "is_starter": false,
+        "pas": 73,
+        "def": 82,
+        "fin": 58
+      },
+      {
+        "name": "Dortmund DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 569,
+        "is_starter": false,
+        "pas": 62,
+        "def": 80,
+        "fin": 75
+      }
+    ]
+  },
+  "La Liga": {
+    "Atletico Madrid": [
+      {
+        "name": "Atletico Madrid DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2718,
+        "is_starter": true,
+        "pas": 85,
+        "def": 74,
+        "fin": 81
+      },
+      {
+        "name": "Atletico Madrid DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2695,
+        "is_starter": true,
+        "pas": 64,
+        "def": 90,
+        "fin": 60
+      },
+      {
+        "name": "Atletico Madrid MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2669,
+        "is_starter": true,
+        "pas": 64,
+        "def": 77,
+        "fin": 57
+      },
+      {
+        "name": "Atletico Madrid MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 2447,
+        "is_starter": true,
+        "pas": 87,
+        "def": 87,
+        "fin": 80
+      },
+      {
+        "name": "Atletico Madrid FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2073,
+        "is_starter": true,
+        "pas": 69,
+        "def": 60,
+        "fin": 92
+      },
+      {
+        "name": "Atletico Madrid DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 1634,
+        "is_starter": true,
+        "pas": 90,
+        "def": 78,
+        "fin": 79
+      },
+      {
+        "name": "Atletico Madrid FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1632,
+        "is_starter": true,
+        "pas": 85,
+        "def": 56,
+        "fin": 91
+      },
+      {
+        "name": "Atletico Madrid MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1477,
+        "is_starter": true,
+        "pas": 86,
+        "def": 94,
+        "fin": 77
+      },
+      {
+        "name": "Atletico Madrid GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1466,
+        "is_starter": true,
+        "pas": 59,
+        "def": 56,
+        "fin": 84
+      },
+      {
+        "name": "Atletico Madrid DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 1443,
+        "is_starter": true,
+        "pas": 86,
+        "def": 72,
+        "fin": 55
+      },
+      {
+        "name": "Atletico Madrid FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1406,
+        "is_starter": true,
+        "pas": 89,
+        "def": 58,
+        "fin": 85
+      },
+      {
+        "name": "Atletico Madrid MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 872,
+        "is_starter": false,
+        "pas": 86,
+        "def": 87,
+        "fin": 82
+      },
+      {
+        "name": "Atletico Madrid DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 529,
+        "is_starter": false,
+        "pas": 66,
+        "def": 94,
+        "fin": 63
+      },
+      {
+        "name": "Atletico Madrid FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 442,
+        "is_starter": false,
+        "pas": 74,
+        "def": 64,
+        "fin": 86
+      },
+      {
+        "name": "Atletico Madrid GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 338,
+        "is_starter": false,
+        "pas": 61,
+        "def": 64,
+        "fin": 77
+      }
+    ],
+    "Barcelona": [
+      {
+        "name": "Barcelona MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2796,
+        "is_starter": true,
+        "pas": 88,
+        "def": 88,
+        "fin": 65
+      },
+      {
+        "name": "Barcelona FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2747,
+        "is_starter": true,
+        "pas": 63,
+        "def": 70,
+        "fin": 89
+      },
+      {
+        "name": "Barcelona GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 2691,
+        "is_starter": true,
+        "pas": 59,
+        "def": 57,
+        "fin": 82
+      },
+      {
+        "name": "Barcelona DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2601,
+        "is_starter": true,
+        "pas": 79,
+        "def": 74,
+        "fin": 72
+      },
+      {
+        "name": "Barcelona MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 2507,
+        "is_starter": true,
+        "pas": 70,
+        "def": 80,
+        "fin": 64
+      },
+      {
+        "name": "Barcelona FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2506,
+        "is_starter": true,
+        "pas": 81,
+        "def": 70,
+        "fin": 93
+      },
+      {
+        "name": "Barcelona FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1974,
+        "is_starter": true,
+        "pas": 73,
+        "def": 71,
+        "fin": 92
+      },
+      {
+        "name": "Barcelona DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 1656,
+        "is_starter": true,
+        "pas": 91,
+        "def": 84,
+        "fin": 72
+      },
+      {
+        "name": "Barcelona DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1654,
+        "is_starter": true,
+        "pas": 90,
+        "def": 91,
+        "fin": 82
+      },
+      {
+        "name": "Barcelona DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 1651,
+        "is_starter": true,
+        "pas": 80,
+        "def": 83,
+        "fin": 70
+      },
+      {
+        "name": "Barcelona MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1608,
+        "is_starter": true,
+        "pas": 62,
+        "def": 74,
+        "fin": 73
+      },
+      {
+        "name": "Barcelona DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 1156,
+        "is_starter": false,
+        "pas": 86,
+        "def": 71,
+        "fin": 68
+      },
+      {
+        "name": "Barcelona GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 1061,
+        "is_starter": false,
+        "pas": 58,
+        "def": 66,
+        "fin": 57
+      },
+      {
+        "name": "Barcelona FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 1042,
+        "is_starter": false,
+        "pas": 92,
+        "def": 56,
+        "fin": 95
+      },
+      {
+        "name": "Barcelona MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 950,
+        "is_starter": false,
+        "pas": 75,
+        "def": 82,
+        "fin": 63
+      }
+    ],
+    "Real Madrid": [
+      {
+        "name": "Real Madrid DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2788,
+        "is_starter": true,
+        "pas": 88,
+        "def": 73,
+        "fin": 82
+      },
+      {
+        "name": "Real Madrid DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2676,
+        "is_starter": true,
+        "pas": 75,
+        "def": 73,
+        "fin": 66
+      },
+      {
+        "name": "Real Madrid MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 2603,
+        "is_starter": true,
+        "pas": 78,
+        "def": 92,
+        "fin": 68
+      },
+      {
+        "name": "Real Madrid DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2588,
+        "is_starter": true,
+        "pas": 64,
+        "def": 77,
+        "fin": 62
+      },
+      {
+        "name": "Real Madrid FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2576,
+        "is_starter": true,
+        "pas": 70,
+        "def": 58,
+        "fin": 90
+      },
+      {
+        "name": "Real Madrid FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2505,
+        "is_starter": true,
+        "pas": 84,
+        "def": 60,
+        "fin": 94
+      },
+      {
+        "name": "Real Madrid GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 2463,
+        "is_starter": true,
+        "pas": 56,
+        "def": 65,
+        "fin": 74
+      },
+      {
+        "name": "Real Madrid MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2185,
+        "is_starter": true,
+        "pas": 89,
+        "def": 93,
+        "fin": 83
+      },
+      {
+        "name": "Real Madrid FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1977,
+        "is_starter": true,
+        "pas": 68,
+        "def": 62,
+        "fin": 88
+      },
+      {
+        "name": "Real Madrid MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 1881,
+        "is_starter": true,
+        "pas": 85,
+        "def": 90,
+        "fin": 58
+      },
+      {
+        "name": "Real Madrid DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1483,
+        "is_starter": true,
+        "pas": 70,
+        "def": 84,
+        "fin": 80
+      },
+      {
+        "name": "Real Madrid DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 1164,
+        "is_starter": false,
+        "pas": 90,
+        "def": 84,
+        "fin": 72
+      },
+      {
+        "name": "Real Madrid MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 1063,
+        "is_starter": false,
+        "pas": 86,
+        "def": 77,
+        "fin": 74
+      },
+      {
+        "name": "Real Madrid FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 752,
+        "is_starter": false,
+        "pas": 80,
+        "def": 56,
+        "fin": 92
+      },
+      {
+        "name": "Real Madrid GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 594,
+        "is_starter": false,
+        "pas": 59,
+        "def": 61,
+        "fin": 70
+      }
+    ]
+  },
+  "Ligue 1": {
+    "Marseille": [
+      {
+        "name": "Marseille DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2810,
+        "is_starter": true,
+        "pas": 79,
+        "def": 82,
+        "fin": 58
+      },
+      {
+        "name": "Marseille FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2627,
+        "is_starter": true,
+        "pas": 61,
+        "def": 62,
+        "fin": 93
+      },
+      {
+        "name": "Marseille FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2386,
+        "is_starter": true,
+        "pas": 91,
+        "def": 59,
+        "fin": 94
+      },
+      {
+        "name": "Marseille MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 1970,
+        "is_starter": true,
+        "pas": 74,
+        "def": 86,
+        "fin": 68
+      },
+      {
+        "name": "Marseille DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 1939,
+        "is_starter": true,
+        "pas": 80,
+        "def": 94,
+        "fin": 60
+      },
+      {
+        "name": "Marseille DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1767,
+        "is_starter": true,
+        "pas": 69,
+        "def": 78,
+        "fin": 60
+      },
+      {
+        "name": "Marseille GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1677,
+        "is_starter": true,
+        "pas": 63,
+        "def": 69,
+        "fin": 65
+      },
+      {
+        "name": "Marseille FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 1613,
+        "is_starter": true,
+        "pas": 77,
+        "def": 58,
+        "fin": 94
+      },
+      {
+        "name": "Marseille MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1588,
+        "is_starter": true,
+        "pas": 68,
+        "def": 78,
+        "fin": 56
+      },
+      {
+        "name": "Marseille MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1578,
+        "is_starter": true,
+        "pas": 78,
+        "def": 76,
+        "fin": 84
+      },
+      {
+        "name": "Marseille DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 1454,
+        "is_starter": true,
+        "pas": 91,
+        "def": 84,
+        "fin": 69
+      },
+      {
+        "name": "Marseille GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 860,
+        "is_starter": false,
+        "pas": 58,
+        "def": 55,
+        "fin": 84
+      },
+      {
+        "name": "Marseille FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 672,
+        "is_starter": false,
+        "pas": 83,
+        "def": 65,
+        "fin": 90
+      },
+      {
+        "name": "Marseille DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 552,
+        "is_starter": false,
+        "pas": 73,
+        "def": 76,
+        "fin": 60
+      },
+      {
+        "name": "Marseille MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 552,
+        "is_starter": false,
+        "pas": 74,
+        "def": 94,
+        "fin": 64
+      }
+    ],
+    "Monaco": [
+      {
+        "name": "Monaco DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2879,
+        "is_starter": true,
+        "pas": 72,
+        "def": 92,
+        "fin": 76
+      },
+      {
+        "name": "Monaco DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2821,
+        "is_starter": true,
+        "pas": 79,
+        "def": 93,
+        "fin": 67
+      },
+      {
+        "name": "Monaco DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2669,
+        "is_starter": true,
+        "pas": 82,
+        "def": 88,
+        "fin": 64
+      },
+      {
+        "name": "Monaco FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2548,
+        "is_starter": true,
+        "pas": 83,
+        "def": 69,
+        "fin": 87
+      },
+      {
+        "name": "Monaco GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 2489,
+        "is_starter": true,
+        "pas": 58,
+        "def": 58,
+        "fin": 74
+      },
+      {
+        "name": "Monaco MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2370,
+        "is_starter": true,
+        "pas": 81,
+        "def": 88,
+        "fin": 73
+      },
+      {
+        "name": "Monaco DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 1941,
+        "is_starter": true,
+        "pas": 86,
+        "def": 82,
+        "fin": 70
+      },
+      {
+        "name": "Monaco MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1857,
+        "is_starter": true,
+        "pas": 67,
+        "def": 90,
+        "fin": 80
+      },
+      {
+        "name": "Monaco MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1684,
+        "is_starter": true,
+        "pas": 73,
+        "def": 82,
+        "fin": 58
+      },
+      {
+        "name": "Monaco FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1607,
+        "is_starter": true,
+        "pas": 86,
+        "def": 70,
+        "fin": 91
+      },
+      {
+        "name": "Monaco FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 1429,
+        "is_starter": true,
+        "pas": 83,
+        "def": 57,
+        "fin": 87
+      },
+      {
+        "name": "Monaco MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 1166,
+        "is_starter": false,
+        "pas": 94,
+        "def": 92,
+        "fin": 64
+      },
+      {
+        "name": "Monaco GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 970,
+        "is_starter": false,
+        "pas": 57,
+        "def": 71,
+        "fin": 66
+      },
+      {
+        "name": "Monaco FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 849,
+        "is_starter": false,
+        "pas": 76,
+        "def": 65,
+        "fin": 88
+      },
+      {
+        "name": "Monaco DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 529,
+        "is_starter": false,
+        "pas": 63,
+        "def": 81,
+        "fin": 80
+      }
+    ],
+    "PSG": [
+      {
+        "name": "PSG DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2832,
+        "is_starter": true,
+        "pas": 67,
+        "def": 76,
+        "fin": 70
+      },
+      {
+        "name": "PSG FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2811,
+        "is_starter": true,
+        "pas": 64,
+        "def": 68,
+        "fin": 91
+      },
+      {
+        "name": "PSG DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2803,
+        "is_starter": true,
+        "pas": 64,
+        "def": 88,
+        "fin": 65
+      },
+      {
+        "name": "PSG DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2263,
+        "is_starter": true,
+        "pas": 68,
+        "def": 81,
+        "fin": 66
+      },
+      {
+        "name": "PSG MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2102,
+        "is_starter": true,
+        "pas": 78,
+        "def": 75,
+        "fin": 62
+      },
+      {
+        "name": "PSG GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1965,
+        "is_starter": true,
+        "pas": 58,
+        "def": 63,
+        "fin": 72
+      },
+      {
+        "name": "PSG FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1856,
+        "is_starter": true,
+        "pas": 67,
+        "def": 60,
+        "fin": 86
+      },
+      {
+        "name": "PSG FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 1842,
+        "is_starter": true,
+        "pas": 95,
+        "def": 56,
+        "fin": 86
+      },
+      {
+        "name": "PSG MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1603,
+        "is_starter": true,
+        "pas": 94,
+        "def": 93,
+        "fin": 84
+      },
+      {
+        "name": "PSG MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1485,
+        "is_starter": true,
+        "pas": 60,
+        "def": 83,
+        "fin": 82
+      },
+      {
+        "name": "PSG DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 1435,
+        "is_starter": true,
+        "pas": 62,
+        "def": 90,
+        "fin": 80
+      },
+      {
+        "name": "PSG FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 1147,
+        "is_starter": false,
+        "pas": 69,
+        "def": 63,
+        "fin": 89
+      },
+      {
+        "name": "PSG DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 1066,
+        "is_starter": false,
+        "pas": 87,
+        "def": 90,
+        "fin": 61
+      },
+      {
+        "name": "PSG MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 843,
+        "is_starter": false,
+        "pas": 90,
+        "def": 74,
+        "fin": 62
+      },
+      {
+        "name": "PSG GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 396,
+        "is_starter": false,
+        "pas": 60,
+        "def": 60,
+        "fin": 66
+      }
+    ]
+  },
+  "Premier League": {
+    "Arsenal": [
+      {
+        "name": "Arsenal DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2888,
+        "is_starter": true,
+        "pas": 61,
+        "def": 79,
+        "fin": 63
+      },
+      {
+        "name": "Arsenal FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2842,
+        "is_starter": true,
+        "pas": 88,
+        "def": 63,
+        "fin": 87
+      },
+      {
+        "name": "Arsenal MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2807,
+        "is_starter": true,
+        "pas": 76,
+        "def": 81,
+        "fin": 63
+      },
+      {
+        "name": "Arsenal DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2680,
+        "is_starter": true,
+        "pas": 80,
+        "def": 91,
+        "fin": 74
+      },
+      {
+        "name": "Arsenal GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 2547,
+        "is_starter": true,
+        "pas": 56,
+        "def": 59,
+        "fin": 66
+      },
+      {
+        "name": "Arsenal DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2013,
+        "is_starter": true,
+        "pas": 68,
+        "def": 72,
+        "fin": 56
+      },
+      {
+        "name": "Arsenal DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2009,
+        "is_starter": true,
+        "pas": 77,
+        "def": 76,
+        "fin": 69
+      },
+      {
+        "name": "Arsenal MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1908,
+        "is_starter": true,
+        "pas": 89,
+        "def": 78,
+        "fin": 83
+      },
+      {
+        "name": "Arsenal MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 1628,
+        "is_starter": true,
+        "pas": 74,
+        "def": 74,
+        "fin": 57
+      },
+      {
+        "name": "Arsenal FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1544,
+        "is_starter": true,
+        "pas": 68,
+        "def": 68,
+        "fin": 92
+      },
+      {
+        "name": "Arsenal FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1518,
+        "is_starter": true,
+        "pas": 79,
+        "def": 59,
+        "fin": 88
+      },
+      {
+        "name": "Arsenal DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 947,
+        "is_starter": false,
+        "pas": 72,
+        "def": 73,
+        "fin": 69
+      },
+      {
+        "name": "Arsenal GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 743,
+        "is_starter": false,
+        "pas": 58,
+        "def": 64,
+        "fin": 73
+      },
+      {
+        "name": "Arsenal FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 596,
+        "is_starter": false,
+        "pas": 83,
+        "def": 62,
+        "fin": 91
+      },
+      {
+        "name": "Arsenal MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 469,
+        "is_starter": false,
+        "pas": 62,
+        "def": 86,
+        "fin": 60
+      }
+    ],
+    "Liverpool": [
+      {
+        "name": "Liverpool MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2840,
+        "is_starter": true,
+        "pas": 76,
+        "def": 87,
+        "fin": 57
+      },
+      {
+        "name": "Liverpool FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2799,
+        "is_starter": true,
+        "pas": 88,
+        "def": 68,
+        "fin": 87
+      },
+      {
+        "name": "Liverpool MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2787,
+        "is_starter": true,
+        "pas": 72,
+        "def": 95,
+        "fin": 71
+      },
+      {
+        "name": "Liverpool DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2638,
+        "is_starter": true,
+        "pas": 92,
+        "def": 81,
+        "fin": 63
+      },
+      {
+        "name": "Liverpool DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2416,
+        "is_starter": true,
+        "pas": 88,
+        "def": 89,
+        "fin": 75
+      },
+      {
+        "name": "Liverpool FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2196,
+        "is_starter": true,
+        "pas": 74,
+        "def": 66,
+        "fin": 94
+      },
+      {
+        "name": "Liverpool FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1901,
+        "is_starter": true,
+        "pas": 93,
+        "def": 65,
+        "fin": 89
+      },
+      {
+        "name": "Liverpool GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1694,
+        "is_starter": true,
+        "pas": 55,
+        "def": 59,
+        "fin": 58
+      },
+      {
+        "name": "Liverpool MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1672,
+        "is_starter": true,
+        "pas": 78,
+        "def": 91,
+        "fin": 55
+      },
+      {
+        "name": "Liverpool DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 1596,
+        "is_starter": true,
+        "pas": 84,
+        "def": 94,
+        "fin": 62
+      },
+      {
+        "name": "Liverpool DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1426,
+        "is_starter": true,
+        "pas": 75,
+        "def": 88,
+        "fin": 71
+      },
+      {
+        "name": "Liverpool FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 1042,
+        "is_starter": false,
+        "pas": 65,
+        "def": 57,
+        "fin": 84
+      },
+      {
+        "name": "Liverpool DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 708,
+        "is_starter": false,
+        "pas": 60,
+        "def": 86,
+        "fin": 59
+      },
+      {
+        "name": "Liverpool GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 546,
+        "is_starter": false,
+        "pas": 56,
+        "def": 67,
+        "fin": 78
+      },
+      {
+        "name": "Liverpool MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 473,
+        "is_starter": false,
+        "pas": 65,
+        "def": 93,
+        "fin": 60
+      }
+    ],
+    "Manchester City": [
+      {
+        "name": "Manchester City MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2862,
+        "is_starter": true,
+        "pas": 76,
+        "def": 80,
+        "fin": 78
+      },
+      {
+        "name": "Manchester City FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2668,
+        "is_starter": true,
+        "pas": 81,
+        "def": 61,
+        "fin": 93
+      },
+      {
+        "name": "Manchester City FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2332,
+        "is_starter": true,
+        "pas": 93,
+        "def": 58,
+        "fin": 85
+      },
+      {
+        "name": "Manchester City MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2231,
+        "is_starter": true,
+        "pas": 90,
+        "def": 74,
+        "fin": 81
+      },
+      {
+        "name": "Manchester City DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2213,
+        "is_starter": true,
+        "pas": 70,
+        "def": 84,
+        "fin": 67
+      },
+      {
+        "name": "Manchester City FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2172,
+        "is_starter": true,
+        "pas": 95,
+        "def": 69,
+        "fin": 92
+      },
+      {
+        "name": "Manchester City DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2110,
+        "is_starter": true,
+        "pas": 87,
+        "def": 92,
+        "fin": 59
+      },
+      {
+        "name": "Manchester City DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 1853,
+        "is_starter": true,
+        "pas": 82,
+        "def": 79,
+        "fin": 73
+      },
+      {
+        "name": "Manchester City GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1842,
+        "is_starter": true,
+        "pas": 60,
+        "def": 67,
+        "fin": 56
+      },
+      {
+        "name": "Manchester City MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1745,
+        "is_starter": true,
+        "pas": 72,
+        "def": 94,
+        "fin": 62
+      },
+      {
+        "name": "Manchester City DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1434,
+        "is_starter": true,
+        "pas": 76,
+        "def": 94,
+        "fin": 71
+      },
+      {
+        "name": "Manchester City GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 1101,
+        "is_starter": false,
+        "pas": 57,
+        "def": 56,
+        "fin": 76
+      },
+      {
+        "name": "Manchester City DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 641,
+        "is_starter": false,
+        "pas": 71,
+        "def": 75,
+        "fin": 79
+      },
+      {
+        "name": "Manchester City MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 536,
+        "is_starter": false,
+        "pas": 65,
+        "def": 86,
+        "fin": 80
+      },
+      {
+        "name": "Manchester City FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 340,
+        "is_starter": false,
+        "pas": 87,
+        "def": 70,
+        "fin": 90
+      }
+    ],
+    "Tottenham": [
+      {
+        "name": "Tottenham DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2687,
+        "is_starter": true,
+        "pas": 89,
+        "def": 80,
+        "fin": 83
+      },
+      {
+        "name": "Tottenham DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2659,
+        "is_starter": true,
+        "pas": 93,
+        "def": 87,
+        "fin": 78
+      },
+      {
+        "name": "Tottenham MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2641,
+        "is_starter": true,
+        "pas": 92,
+        "def": 77,
+        "fin": 68
+      },
+      {
+        "name": "Tottenham DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2560,
+        "is_starter": true,
+        "pas": 91,
+        "def": 91,
+        "fin": 58
+      },
+      {
+        "name": "Tottenham MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2146,
+        "is_starter": true,
+        "pas": 82,
+        "def": 90,
+        "fin": 83
+      },
+      {
+        "name": "Tottenham FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2094,
+        "is_starter": true,
+        "pas": 69,
+        "def": 66,
+        "fin": 89
+      },
+      {
+        "name": "Tottenham DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2075,
+        "is_starter": true,
+        "pas": 68,
+        "def": 85,
+        "fin": 56
+      },
+      {
+        "name": "Tottenham FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2052,
+        "is_starter": true,
+        "pas": 69,
+        "def": 66,
+        "fin": 86
+      },
+      {
+        "name": "Tottenham FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1594,
+        "is_starter": true,
+        "pas": 88,
+        "def": 61,
+        "fin": 93
+      },
+      {
+        "name": "Tottenham GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1533,
+        "is_starter": true,
+        "pas": 61,
+        "def": 66,
+        "fin": 56
+      },
+      {
+        "name": "Tottenham MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1465,
+        "is_starter": true,
+        "pas": 71,
+        "def": 83,
+        "fin": 60
+      },
+      {
+        "name": "Tottenham GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 1024,
+        "is_starter": false,
+        "pas": 56,
+        "def": 67,
+        "fin": 74
+      },
+      {
+        "name": "Tottenham MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 934,
+        "is_starter": false,
+        "pas": 81,
+        "def": 83,
+        "fin": 70
+      },
+      {
+        "name": "Tottenham DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 724,
+        "is_starter": false,
+        "pas": 77,
+        "def": 86,
+        "fin": 59
+      },
+      {
+        "name": "Tottenham FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 371,
+        "is_starter": false,
+        "pas": 80,
+        "def": 64,
+        "fin": 88
+      }
+    ]
+  },
+  "Serie A": {
+    "AC Milan": [
+      {
+        "name": "AC Milan FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2852,
+        "is_starter": true,
+        "pas": 76,
+        "def": 68,
+        "fin": 88
+      },
+      {
+        "name": "AC Milan DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2515,
+        "is_starter": true,
+        "pas": 66,
+        "def": 82,
+        "fin": 75
+      },
+      {
+        "name": "AC Milan FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2305,
+        "is_starter": true,
+        "pas": 83,
+        "def": 59,
+        "fin": 89
+      },
+      {
+        "name": "AC Milan MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 2140,
+        "is_starter": true,
+        "pas": 85,
+        "def": 76,
+        "fin": 77
+      },
+      {
+        "name": "AC Milan DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2046,
+        "is_starter": true,
+        "pas": 75,
+        "def": 88,
+        "fin": 61
+      },
+      {
+        "name": "AC Milan DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 2015,
+        "is_starter": true,
+        "pas": 93,
+        "def": 78,
+        "fin": 64
+      },
+      {
+        "name": "AC Milan GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1991,
+        "is_starter": true,
+        "pas": 57,
+        "def": 64,
+        "fin": 65
+      },
+      {
+        "name": "AC Milan DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 1896,
+        "is_starter": true,
+        "pas": 59,
+        "def": 76,
+        "fin": 82
+      },
+      {
+        "name": "AC Milan MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1534,
+        "is_starter": true,
+        "pas": 58,
+        "def": 75,
+        "fin": 72
+      },
+      {
+        "name": "AC Milan MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 1413,
+        "is_starter": true,
+        "pas": 78,
+        "def": 86,
+        "fin": 79
+      },
+      {
+        "name": "AC Milan FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 1407,
+        "is_starter": true,
+        "pas": 70,
+        "def": 70,
+        "fin": 90
+      },
+      {
+        "name": "AC Milan MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 1043,
+        "is_starter": false,
+        "pas": 84,
+        "def": 75,
+        "fin": 59
+      },
+      {
+        "name": "AC Milan GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 872,
+        "is_starter": false,
+        "pas": 55,
+        "def": 62,
+        "fin": 56
+      },
+      {
+        "name": "AC Milan DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 585,
+        "is_starter": false,
+        "pas": 84,
+        "def": 89,
+        "fin": 75
+      },
+      {
+        "name": "AC Milan FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 585,
+        "is_starter": false,
+        "pas": 68,
+        "def": 64,
+        "fin": 95
+      }
+    ],
+    "Inter": [
+      {
+        "name": "Inter DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 2844,
+        "is_starter": true,
+        "pas": 74,
+        "def": 95,
+        "fin": 76
+      },
+      {
+        "name": "Inter FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 2569,
+        "is_starter": true,
+        "pas": 62,
+        "def": 70,
+        "fin": 85
+      },
+      {
+        "name": "Inter FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 2411,
+        "is_starter": true,
+        "pas": 65,
+        "def": 66,
+        "fin": 95
+      },
+      {
+        "name": "Inter DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 2351,
+        "is_starter": true,
+        "pas": 70,
+        "def": 92,
+        "fin": 62
+      },
+      {
+        "name": "Inter FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2283,
+        "is_starter": true,
+        "pas": 94,
+        "def": 67,
+        "fin": 86
+      },
+      {
+        "name": "Inter DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2240,
+        "is_starter": true,
+        "pas": 81,
+        "def": 89,
+        "fin": 71
+      },
+      {
+        "name": "Inter DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1988,
+        "is_starter": true,
+        "pas": 66,
+        "def": 72,
+        "fin": 68
+      },
+      {
+        "name": "Inter MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 1888,
+        "is_starter": true,
+        "pas": 71,
+        "def": 78,
+        "fin": 64
+      },
+      {
+        "name": "Inter MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 1666,
+        "is_starter": true,
+        "pas": 72,
+        "def": 85,
+        "fin": 78
+      },
+      {
+        "name": "Inter MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 1633,
+        "is_starter": true,
+        "pas": 76,
+        "def": 83,
+        "fin": 84
+      },
+      {
+        "name": "Inter GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1490,
+        "is_starter": true,
+        "pas": 60,
+        "def": 57,
+        "fin": 65
+      },
+      {
+        "name": "Inter MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 764,
+        "is_starter": false,
+        "pas": 82,
+        "def": 77,
+        "fin": 64
+      },
+      {
+        "name": "Inter GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 761,
+        "is_starter": false,
+        "pas": 56,
+        "def": 56,
+        "fin": 68
+      },
+      {
+        "name": "Inter FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 741,
+        "is_starter": false,
+        "pas": 59,
+        "def": 57,
+        "fin": 94
+      },
+      {
+        "name": "Inter DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 537,
+        "is_starter": false,
+        "pas": 61,
+        "def": 75,
+        "fin": 66
+      }
+    ],
+    "Napoli": [
+      {
+        "name": "Napoli MF10",
+        "number": 10,
+        "pos": "MF",
+        "minutes": 2875,
+        "is_starter": true,
+        "pas": 74,
+        "def": 74,
+        "fin": 81
+      },
+      {
+        "name": "Napoli MF6",
+        "number": 6,
+        "pos": "MF",
+        "minutes": 2710,
+        "is_starter": true,
+        "pas": 88,
+        "def": 85,
+        "fin": 76
+      },
+      {
+        "name": "Napoli DF3",
+        "number": 3,
+        "pos": "DF",
+        "minutes": 2671,
+        "is_starter": true,
+        "pas": 80,
+        "def": 84,
+        "fin": 66
+      },
+      {
+        "name": "Napoli MF8",
+        "number": 8,
+        "pos": "MF",
+        "minutes": 2476,
+        "is_starter": true,
+        "pas": 77,
+        "def": 72,
+        "fin": 78
+      },
+      {
+        "name": "Napoli FW7",
+        "number": 7,
+        "pos": "FW",
+        "minutes": 2386,
+        "is_starter": true,
+        "pas": 67,
+        "def": 70,
+        "fin": 86
+      },
+      {
+        "name": "Napoli FW9",
+        "number": 9,
+        "pos": "FW",
+        "minutes": 1992,
+        "is_starter": true,
+        "pas": 90,
+        "def": 69,
+        "fin": 87
+      },
+      {
+        "name": "Napoli FW11",
+        "number": 11,
+        "pos": "FW",
+        "minutes": 1913,
+        "is_starter": true,
+        "pas": 93,
+        "def": 62,
+        "fin": 90
+      },
+      {
+        "name": "Napoli DF5",
+        "number": 5,
+        "pos": "DF",
+        "minutes": 1809,
+        "is_starter": true,
+        "pas": 63,
+        "def": 86,
+        "fin": 61
+      },
+      {
+        "name": "Napoli GK1",
+        "number": 1,
+        "pos": "GK",
+        "minutes": 1797,
+        "is_starter": true,
+        "pas": 60,
+        "def": 65,
+        "fin": 58
+      },
+      {
+        "name": "Napoli DF4",
+        "number": 4,
+        "pos": "DF",
+        "minutes": 1673,
+        "is_starter": true,
+        "pas": 78,
+        "def": 79,
+        "fin": 74
+      },
+      {
+        "name": "Napoli DF2",
+        "number": 2,
+        "pos": "DF",
+        "minutes": 1406,
+        "is_starter": true,
+        "pas": 94,
+        "def": 84,
+        "fin": 72
+      },
+      {
+        "name": "Napoli FW19",
+        "number": 19,
+        "pos": "FW",
+        "minutes": 1189,
+        "is_starter": false,
+        "pas": 94,
+        "def": 63,
+        "fin": 88
+      },
+      {
+        "name": "Napoli GK13",
+        "number": 13,
+        "pos": "GK",
+        "minutes": 722,
+        "is_starter": false,
+        "pas": 62,
+        "def": 67,
+        "fin": 71
+      },
+      {
+        "name": "Napoli DF15",
+        "number": 15,
+        "pos": "DF",
+        "minutes": 699,
+        "is_starter": false,
+        "pas": 94,
+        "def": 91,
+        "fin": 57
+      },
+      {
+        "name": "Napoli MF16",
+        "number": 16,
+        "pos": "MF",
+        "minutes": 394,
+        "is_starter": false,
+        "pas": 85,
+        "def": 72,
+        "fin": 83
+      }
+    ]
+  }
+}
