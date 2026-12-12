@@ -14,6 +14,7 @@
       --home: #38bdf8;
       --away: #f43f5e;
       --accent: #22c55e;
+      --warn: #facc15;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -21,10 +22,10 @@
     /* 상단 바 */
     header {
       background: var(--panel); border-bottom: 1px solid var(--border);
-      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+      padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
     }
     .brand { font-weight: 800; font-size: 16px; color: var(--accent); letter-spacing: -0.3px; }
-    .team-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .team-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .team-group { display: flex; align-items: center; gap: 6px; background: #0f172a; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .dot.home { background: var(--home); }
@@ -35,22 +36,22 @@
     }
     button:hover { border-color: var(--home); }
     button.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
+    button.playing { background: var(--away); color: #fff; border-color: var(--away); font-weight: 700; }
 
     /* 메인 레이아웃 */
     main { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
-    .board-area { display: flex; flex-direction: column; padding: 14px; gap: 10px; min-height: 0; }
+    .board-area { display: flex; flex-direction: column; padding: 12px 14px; gap: 10px; min-height: 0; }
     .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .status-msg { margin-left: auto; font-size: 12px; color: var(--muted); }
 
     /* 축구장 */
     .pitch-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
     .pitch {
-      position: relative; width: 100%; max-width: 880px; aspect-ratio: 105 / 68;
+      position: relative; width: 100%; max-width: 840px; max-height: 100%; aspect-ratio: 105 / 68;
       background: repeating-linear-gradient(90deg, #166534 0 10%, #15803d 10% 20%);
       border: 2px solid rgba(255,255,255,0.85); border-radius: 8px; overflow: hidden;
       user-select: none; touch-action: none; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    /* 경기장 라인 */
     .pitch-svg, .draw-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .lanes { position: absolute; inset: 0; display: grid; grid-template-rows: 18% 18% 28% 18% 18%; pointer-events: none; }
     .lanes.hidden { display: none; }
@@ -60,18 +61,17 @@
     /* 선수 & 공 토큰 */
     .player {
       position: absolute; transform: translate(-50%, -50%);
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 32px; height: 32px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 12px; cursor: grab; z-index: 5;
+      font-weight: 800; font-size: 11px; cursor: grab; z-index: 5;
       border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-      transition: box-shadow 0.15s;
     }
     .player.home { background: #0284c7; color: #fff; }
     .player.away { background: #e11d48; color: #fff; }
-    .player.selected { box-shadow: 0 0 0 4px #facc15; z-index: 10; }
+    .player.selected { box-shadow: 0 0 0 4px var(--warn); z-index: 10; }
     .player-label {
-      position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
-      background: rgba(15,23,42,0.82); color: #fff; font-size: 10px; font-weight: 600;
+      position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.84); color: #fff; font-size: 10px; font-weight: 600;
       padding: 1px 5px; border-radius: 4px; white-space: nowrap; pointer-events: none;
     }
     .ball {
@@ -80,6 +80,26 @@
       background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 65%, #334155);
       border: 1.5px solid #0f172a; box-shadow: 0 3px 8px rgba(0,0,0,0.6);
     }
+
+    /* 키프레임 타임라인 바 */
+    .timeline-bar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .timeline-title { font-size: 12px; font-weight: 700; color: var(--warn); margin-right: 4px; }
+    .scene-list { display: flex; align-items: center; gap: 6px; flex: 1; overflow-x: auto; padding: 2px 0; }
+    .scene-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 4px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .scene-chip.active { border-color: var(--warn); background: rgba(250, 204, 21, 0.16); color: var(--warn); font-weight: 700; }
+    .scene-del {
+      background: none; border: none; color: var(--muted); font-size: 13px;
+      padding: 0 2px; line-height: 1; cursor: pointer;
+    }
+    .scene-del:hover { color: var(--away); }
+    .scene-empty { font-size: 12px; color: var(--muted); }
 
     /* 우측 인스펙터 패널 */
     aside {
@@ -101,7 +121,7 @@
       padding: 6px 8px; background: #1e293b; border-radius: 6px; font-size: 12px;
       cursor: pointer; border: 1px solid transparent;
     }
-    .bench-item:hover { border-color: #facc15; }
+    .bench-item:hover { border-color: var(--warn); }
     .pos-tag { font-size: 10px; padding: 2px 5px; border-radius: 4px; background: #334155; font-weight: 700; margin-right: 6px; }
     textarea {
       width: 100%; height: 76px; background: #1e293b; color: var(--text);
@@ -175,6 +195,20 @@
           <div class="ball" id="ball" style="left:50%; top:50%;"></div>
         </div>
       </div>
+
+      <!-- 키프레임 애니메이션 타임라인 -->
+      <div class="timeline-bar">
+        <span class="timeline-title">🎬 키프레임</span>
+        <button id="btnAddScene">+ 장면 추가</button>
+        <button id="btnUpdateScene" title="선택된 장면에 현재 배치를 덮어씁니다">💾 덮어쓰기</button>
+        <button id="btnPlay">▶ 재생</button>
+        <select id="playSpeed" title="재생 속도">
+          <option value="1800">0.7x (느리게)</option>
+          <option value="1200" selected>1.0x (보통)</option>
+          <option value="750">1.5x (빠르게)</option>
+        </select>
+        <div class="scene-list" id="sceneList"></div>
+      </div>
     </section>
 
     <aside>
@@ -193,7 +227,7 @@
 
       <div class="card">
         <h3>💡 전술 메모 ("왜?")</h3>
-        <textarea id="tacticMemo" placeholder="예: 상대가 미들 블록을 좁게 서므로, 센터백이 전진해 하프스페이스로 패스 각도를 연다."></textarea>
+        <textarea id="tacticMemo" placeholder="예: 장면 1 - 상대 미들 블록을 유인하기 위해 센터백이 공을 몰고 전진한다."></textarea>
       </div>
     </aside>
   </main>
@@ -226,14 +260,21 @@
     let state = {
       home: { starters: [], bench: [] },
       away: { starters: [], bench: [] },
-      selected: null, // { side: 'home'|'away', index: 0..10 }
+      ball: { x: 50, y: 50 },
+      selected: null,
       tool: 'move',
-      drawings: []
+      drawings: [],
+      keyframes: [],
+      activeScene: -1,
+      isPlaying: false,
+      animFrameId: null
     };
 
     const pitch = document.getElementById('pitch');
+    const ballEl = document.getElementById('ball');
     const drawSvg = document.getElementById('drawSvg');
     const statusMsg = document.getElementById('statusMsg');
+    const memoEl = document.getElementById('tacticMemo');
 
     async function init() {
       try {
@@ -274,6 +315,7 @@
     }
 
     function loadTeam(side) {
+      stopPlayback();
       const league = document.getElementById(side + 'League').value;
       const team = document.getElementById(side + 'Team').value;
       const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p }));
@@ -284,17 +326,16 @@
     }
 
     function applyFormation(side) {
+      stopPlayback();
       const formName = document.getElementById(side + 'Form').value;
       const slots = FORMATIONS[formName];
       const pool = [...state[side].starters];
       const assigned = new Array(11).fill(null);
 
-      // 포지션 우선 매칭
       slots.forEach((slot, idx) => {
         const foundIdx = pool.findIndex(p => p.pos === slot.pos);
         if (foundIdx !== -1) assigned[idx] = pool.splice(foundIdx, 1)[0];
       });
-      // 남은 슬롯 채우기
       slots.forEach((_, idx) => {
         if (!assigned[idx] && pool.length) assigned[idx] = pool.shift();
       });
@@ -312,9 +353,16 @@
 
     function renderAll() {
       renderPlayers();
+      renderBall();
       renderTeamStats();
       renderInspector();
       renderDrawings();
+      renderTimeline();
+    }
+
+    function renderBall() {
+      ballEl.style.left = state.ball.x + '%';
+      ballEl.style.top = state.ball.y + '%';
     }
 
     function renderPlayers() {
@@ -324,12 +372,14 @@
           const el = document.createElement('div');
           const isSel = state.selected && state.selected.side === side && state.selected.index === idx;
           el.className = `player ${side} ${isSel ? 'selected' : ''}`;
+          el.dataset.side = side;
+          el.dataset.idx = idx;
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
           el.innerHTML = `${p.number}<span class="player-label">${p.name.split(' ').slice(-1)[0]}</span>`;
 
           el.addEventListener('pointerdown', (e) => {
-            if (state.tool !== 'move') return;
+            if (state.tool !== 'move' || state.isPlaying) return;
             e.stopPropagation();
             const startX = e.clientX, startY = e.clientY;
             let moved = false;
@@ -403,7 +453,7 @@
           <span>FIN <b>${p.fin}</b></span>
           <span style="color:var(--muted);">${p.minutes}분</span>
         </div>
-        <div style="margin-top:8px; font-size:11px; color:#facc15;">▼ 아래 벤치 선수를 클릭하면 즉시 교체됩니다</div>
+        <div style="margin-top:8px; font-size:11px; color:var(--warn);">▼ 아래 벤치 선수를 클릭하면 즉시 교체됩니다</div>
       `;
 
       benchList.innerHTML = state[side].bench.map((bp, bIdx) => `
@@ -415,6 +465,7 @@
     }
 
     window.swapPlayer = function(side, starterIdx, benchIdx) {
+      stopPlayback();
       const outP = state[side].starters[starterIdx];
       const inP = state[side].bench[benchIdx];
       state[side].starters[starterIdx] = { ...inP, x: outP.x, y: outP.y };
@@ -422,24 +473,24 @@
       renderAll();
     };
 
-    // 공 드래그
-    const ball = document.getElementById('ball');
-    ball.addEventListener('pointerdown', (e) => {
-      if (state.tool !== 'move') return;
+    /* 공 드래그 */
+    ballEl.addEventListener('pointerdown', (e) => {
+      if (state.tool !== 'move' || state.isPlaying) return;
       e.stopPropagation();
       const rect = pitch.getBoundingClientRect();
       const onMove = (me) => {
-        ball.style.left = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100)) + '%';
-        ball.style.top = Math.max(3, Math.min(97, ((me.clientY - rect.top) / rect.height) * 100)) + '%';
+        state.ball.x = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100));
+        state.ball.y = Math.max(3, Math.min(97, ((me.clientY - rect.top) / rect.height) * 100));
+        renderBall();
       };
       const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     });
 
-    // 화살표 드로잉
+    /* 화살표 드로잉 */
     pitch.addEventListener('pointerdown', (e) => {
-      if (state.tool === 'move') return;
+      if (state.tool === 'move' || state.isPlaying) return;
       const rect = pitch.getBoundingClientRect();
       const x1 = ((e.clientX - rect.left) / rect.width) * 100;
       const y1 = ((e.clientY - rect.top) / rect.height) * 100;
@@ -468,7 +519,168 @@
       drawSvg.innerHTML = defs + lines;
     }
 
-    // 툴바 버튼 연결
+    /* =========================
+       키프레임 애니메이션 로직
+       ========================= */
+    function captureSnapshot() {
+      return {
+        homePos: state.home.starters.map(p => ({ x: p.x, y: p.y })),
+        awayPos: state.away.starters.map(p => ({ x: p.x, y: p.y })),
+        ball: { x: state.ball.x, y: state.ball.y },
+        drawings: state.drawings.map(d => ({ ...d })),
+        memo: memoEl.value
+      };
+    }
+
+    function applySnapshot(idx) {
+      const kf = state.keyframes[idx];
+      if (!kf) return;
+      state.activeScene = idx;
+      kf.homePos.forEach((pos, i) => {
+        if (state.home.starters[i]) { state.home.starters[i].x = pos.x; state.home.starters[i].y = pos.y; }
+      });
+      kf.awayPos.forEach((pos, i) => {
+        if (state.away.starters[i]) { state.away.starters[i].x = pos.x; state.away.starters[i].y = pos.y; }
+      });
+      state.ball = { ...kf.ball };
+      state.drawings = kf.drawings.map(d => ({ ...d }));
+      memoEl.value = kf.memo || '';
+      renderAll();
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById('sceneList');
+      if (!state.keyframes.length) {
+        list.innerHTML = '<span class="scene-empty">선수·공을 배치한 뒤 [+ 장면 추가]를 눌러 전술 흐름을 만드세요.</span>';
+        return;
+      }
+      list.innerHTML = state.keyframes.map((_, idx) => `
+        <div class="scene-chip ${state.activeScene === idx ? 'active' : ''}" onclick="selectScene(${idx})">
+          장면 ${idx + 1}
+          <button class="scene-del" onclick="deleteScene(event, ${idx})" title="삭제">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.selectScene = function(idx) {
+      stopPlayback();
+      applySnapshot(idx);
+    };
+
+    window.deleteScene = function(e, idx) {
+      e.stopPropagation();
+      stopPlayback();
+      state.keyframes.splice(idx, 1);
+      if (state.activeScene >= state.keyframes.length) state.activeScene = state.keyframes.length - 1;
+      renderTimeline();
+    };
+
+    document.getElementById('btnAddScene').onclick = () => {
+      stopPlayback();
+      state.keyframes.push(captureSnapshot());
+      state.activeScene = state.keyframes.length - 1;
+      renderTimeline();
+    };
+
+    document.getElementById('btnUpdateScene').onclick = () => {
+      stopPlayback();
+      if (state.activeScene < 0 || !state.keyframes[state.activeScene]) {
+        state.keyframes.push(captureSnapshot());
+        state.activeScene = state.keyframes.length - 1;
+      } else {
+        state.keyframes[state.activeScene] = captureSnapshot();
+      }
+      renderTimeline();
+    };
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function stopPlayback() {
+      if (!state.isPlaying) return;
+      state.isPlaying = false;
+      cancelAnimationFrame(state.animFrameId);
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = '▶ 재생';
+      btn.classList.remove('playing');
+    }
+
+    document.getElementById('btnPlay').onclick = () => {
+      if (state.isPlaying) { stopPlayback(); return; }
+      if (state.keyframes.length < 2) {
+        alert('최소 2개 이상의 장면을 추가해야 애니메이션을 재생할 수 있습니다.');
+        return;
+      }
+
+      state.isPlaying = true;
+      const btn = document.getElementById('btnPlay');
+      btn.textContent = '⏹ 정지';
+      btn.classList.add('playing');
+
+      const duration = Number(document.getElementById('playSpeed').value) || 1200;
+      const totalSegments = state.keyframes.length - 1;
+      let startTime = null;
+      let lastSeg = -1;
+
+      applySnapshot(0);
+      const playerEls = {
+        home: Array.from(pitch.querySelectorAll('.player.home')),
+        away: Array.from(pitch.querySelectorAll('.player.away'))
+      };
+
+      const step = (ts) => {
+        if (!state.isPlaying) return;
+        if (!startTime) startTime = ts;
+        const elapsed = ts - startTime;
+        const totalTime = duration * totalSegments;
+
+        if (elapsed >= totalTime) {
+          applySnapshot(state.keyframes.length - 1);
+          stopPlayback();
+          return;
+        }
+
+        const seg = Math.floor(elapsed / duration);
+        const rawT = (elapsed % duration) / duration;
+        const t = easeInOut(rawT);
+
+        const from = state.keyframes[seg];
+        const to = state.keyframes[seg + 1];
+
+        if (seg !== lastSeg) {
+          lastSeg = seg;
+          state.activeScene = seg;
+          state.drawings = from.drawings.map(d => ({ ...d }));
+          memoEl.value = from.memo || '';
+          renderDrawings();
+          renderTimeline();
+        }
+
+        ['home', 'away'].forEach(side => {
+          const fromArr = side === 'home' ? from.homePos : from.awayPos;
+          const toArr = side === 'home' ? to.homePos : to.awayPos;
+          playerEls[side].forEach((el, i) => {
+            if (!fromArr[i] || !toArr[i]) return;
+            const x = fromArr[i].x + (toArr[i].x - fromArr[i].x) * t;
+            const y = fromArr[i].y + (toArr[i].y - fromArr[i].y) * t;
+            el.style.left = x + '%';
+            el.style.top = y + '%';
+          });
+        });
+
+        const bx = from.ball.x + (to.ball.x - from.ball.x) * t;
+        const by = from.ball.y + (to.ball.y - from.ball.y) * t;
+        ballEl.style.left = bx + '%';
+        ballEl.style.top = by + '%';
+
+        state.animFrameId = requestAnimationFrame(step);
+      };
+
+      state.animFrameId = requestAnimationFrame(step);
+    };
+
+    /* 툴바 버튼 */
     const setTool = (t) => {
       state.tool = t;
       ['toolMove','toolPass','toolRun'].forEach(id => document.getElementById(id).classList.remove('active'));
