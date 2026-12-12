@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tactical Studio — 5대 리그 FM 역할 전술 보드</title>
+  <title>Tactical Studio — 5대 리그 라이브 팔로우 & FM 전술 보드</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -36,14 +36,35 @@
     }
     .count-badge.red { background: #dc2626; color: #fff; }
 
-    select, button {
+    select, button, input[type="text"], input[type="password"] {
       background: #1e293b; color: var(--text); border: 1px solid var(--border);
-      padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;
+      padding: 4px 8px; border-radius: 6px; font-size: 12px;
     }
+    button { cursor: pointer; }
     button:hover { border-color: var(--home); }
     button.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
     button.playing { background: var(--away); color: #fff; border-color: var(--away); font-weight: 700; }
+    button.live-on { background: #dc2626; color: #fff; border-color: #f87171; font-weight: 700; }
     .divider { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+
+    /* 실시간 경기 팔로우 바 */
+    .live-bar {
+      background: #11192c; border-bottom: 1px solid var(--border);
+      padding: 5px 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px;
+    }
+    .live-pill {
+      background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; color: #fca5a5;
+      padding: 2px 7px; border-radius: 999px; font-weight: 800; letter-spacing: 0.3px;
+    }
+    .live-pill.synced { background: rgba(34, 197, 94, 0.18); border-color: var(--accent); color: #86efac; }
+    .scoreboard {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 9px; font-weight: 800; color: #fff; font-size: 12px;
+    }
+    .live-ticker { color: var(--warn); font-weight: 600; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .api-key-box { display: none; align-items: center; gap: 5px; }
+    .api-key-box.open { display: inline-flex; }
+    .api-key-box input { width: 165px; padding: 3px 7px; font-size: 11px; }
 
     /* 공수 전환 전용 바 */
     .phase-bar {
@@ -171,11 +192,18 @@
     .diag-sub-btn:hover { background: var(--accent); color: #052e16; }
 
     /* FM 역할 & 임무 선택 박스 */
+    .phase-pill-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
     .zone-pill {
       display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
       border-radius: 4px; background: rgba(56, 189, 248, 0.16); border: 1px solid var(--home);
-      color: #7dd3fc; margin-bottom: 6px;
+      color: #7dd3fc;
     }
+    .phase-tag {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px;
+    }
+    .phase-tag.att { background: rgba(251, 113, 133, 0.2); border: 1px solid #fb7185; color: #fda4af; }
+    .phase-tag.def { background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #7dd3fc; }
+
     .role-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
     .role-row label { font-size: 11px; color: var(--warn); font-weight: 700; white-space: nowrap; }
     .role-row select { flex: 1; font-size: 11px; padding: 4px 6px; }
@@ -191,6 +219,10 @@
       margin-top: 6px; font-size: 11px; line-height: 1.4; color: #cbd5e1;
       background: #1e293b; padding: 6px 8px; border-radius: 5px; border-left: 2px solid var(--warn);
     }
+    .other-phase-note {
+      margin-top: 6px; font-size: 11px; color: var(--muted);
+      background: #131c31; padding: 5px 8px; border-radius: 5px; border: 1px dashed var(--border);
+    }
 
     .redcard-btn {
       margin-top: 7px; width: 100%; background: rgba(220, 38, 38, 0.18);
@@ -204,7 +236,7 @@
     }
     .sentoff-chip:hover { background: #dc2626; color: #fff; }
 
-    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 135px; overflow-y: auto; }
+    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 130px; overflow-y: auto; }
     .bench-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 6px 8px; background: #1e293b; border-radius: 6px; font-size: 12px;
@@ -236,6 +268,27 @@
       </div>
     </div>
   </header>
+
+  <!-- 실시간 경기 팔로우 & 공식 라인업 자동 반영 바 -->
+  <div class="live-bar">
+    <span id="liveBadge" class="live-pill">📡 LIVE 팔로우</span>
+    <select id="liveSourceMode" title="실시간 피드 소스">
+      <option value="demo" selected>데모 라이브(즉시 체험)</option>
+      <option value="api">API-Football 실연동</option>
+    </select>
+    <select id="liveFixtureSelect" title="팔로우할 경기 선택"></select>
+    <button id="btnApplyLineup" title="선택 경기의 공식 선발 11명과 포메이션을 보드에 반영">📋 선발 라인업 반영</button>
+    <button id="btnToggleLive" title="실시간 경기 이벤트 자동 팔로우 시작/정지">▶ 자동 팔로우</button>
+    <button id="btnStepDemo" title="데모 경기의 다음 실시간 이벤트(교체/퇴장/골) 즉시 진행">⚡ 이벤트 1스텝</button>
+    <button id="btnApiKeyToggle" title="API-Football 키 입력창 열기">🔑 API 키</button>
+    <div id="apiKeyBox" class="api-key-box">
+      <input type="password" id="apiFootballKey" placeholder="API-Football Key 입력" />
+      <button id="btnSaveApiKey">저장</button>
+      <button id="btnFetchLiveFixtures">경기 조회</button>
+    </div>
+    <span id="liveScoreboard" class="scoreboard">대기 중</span>
+    <span id="liveTicker" class="live-ticker">선발 라인업 반영 또는 자동 팔로우를 눌러보세요.</span>
+  </div>
 
   <!-- 공수 국면 전환 & 포메이션 설정 바 -->
   <div class="phase-bar">
@@ -389,9 +442,9 @@
       </div>
 
       <div class="card">
-        <h3>👤 선택 선수 · FM 역할/임무 · 교체</h3>
+        <h3>👤 선택 선수 · 공수 FM 역할 & 교체</h3>
         <div id="selectedInfo" style="font-size:12px; color:var(--muted); margin-bottom:8px;">
-          피치 위 선수를 클릭하면 현재 자리에서 가능한 FM 역할과 임무를 설정할 수 있습니다.
+          피치 위 선수를 클릭하면 현재 국면(공격/수비)과 자리에 맞는 FM 역할을 따로 설정할 수 있습니다.
         </div>
         <div id="sentOffArea"></div>
         <div class="bench-list" id="benchList" style="margin-top:8px;"></div>
@@ -399,15 +452,12 @@
 
       <div class="card">
         <h3>💡 전술 메모 ("왜?")</h3>
-        <textarea id="tacticMemo" placeholder="예: 좌측 풀백을 IFB(수)로 두어 후방 3백을 만들고, 우측 메짤라가 하프스페이스를 침투한다."></textarea>
+        <textarea id="tacticMemo" placeholder="예: 공격 시 골키퍼를 BPK(지)로 두어 후방 3+1 빌드업 구조를 만든다."></textarea>
       </div>
     </aside>
   </main>
 
   <script>
-    /* =========================
-       FM 포지션별 역할 & 임무 DB
-       ========================= */
     const ZONE_LABELS = {
       GK: 'GK · 골키퍼',
       CB: 'CB · 중앙 수비수',
@@ -420,89 +470,133 @@
       ST: 'ST · 스트라이커'
     };
 
-    const FM_ROLES = {
+    /* 공격 시 (In-Possession) FM 역할 (BPK 포함) */
+    const FM_ATT_ROLES = {
       GK: [
-        { code: 'GK', name: '골키퍼', duties: ['수비'], desc: '골문 방어에 집중하고 위험 부담이 적은 안전한 패스로 공을 전개합니다.' },
-        { code: 'SK', name: '스위퍼 키퍼', duties: ['수비', '지원', '공격'], desc: '수비 라인 뒷공간을 적극 커버하며 후방 빌드업의 시발점 역할을 합니다.' }
+        { code: 'GK',  name: '골키퍼', duties: ['수비'], desc: '안전한 짧은 패스나 롱킥으로 위험 부담 없이 공을 전개합니다.' },
+        { code: 'SK',  name: '스위퍼 키퍼', duties: ['지원', '공격'], desc: '후방 빌드업에 적극 가담해 수적 우위를 만드는 현대형 골키퍼입니다.' },
+        { code: 'BPK', name: '볼 플레잉 키퍼', duties: ['지원', '공격'], desc: '센터백과 같은 라인까지 올라와 짧은 패스와 전진 패스로 상대 1차 압박을 직접 풀어내는 빌드업 특화 골키퍼입니다.' }
       ],
       CB: [
-        { code: 'CD',  name: '중앙 수비수', duties: ['수비', '스토퍼', '커버'], desc: '상대 공격수를 막고 위험 지역을 정리하는 정통 센터백입니다.' },
-        { code: 'BPD', name: '볼 플레잉 디펜더', duties: ['수비', '스토퍼', '커버'], desc: '후방에서 전진 패스나 롱패스로 직접 공격을 전개하는 빌드업형 센터백입니다.' },
-        { code: 'NCB', name: '단순한 중앙 수비수', duties: ['수비', '스토퍼', '커버'], desc: '빌드업 위험을 최소화하고 확실한 클리어링과 대인 수비에 집중합니다.' },
-        { code: 'LIB', name: '리베로', duties: ['지원', '공격'], desc: '공격 시 수비 라인에서 미드필드까지 전진해 중원 수적 우위를 만듭니다.' },
-        { code: 'WCB', name: '와이드 센터백', duties: ['수비', '지원', '공격'], desc: '3백 측면에서 넓게 벌려 서며 필요 시 오버래핑·언더래핑으로 공격에 가담합니다.' }
+        { code: 'CD',  name: '중앙 수비수', duties: ['수비'], desc: '빌드업 시 무리하지 않고 안정적으로 볼을 순환시킵니다.' },
+        { code: 'BPD', name: '볼 플레잉 디펜더', duties: ['수비', '지원'], desc: '후방에서 라인을 깨는 전진 패스나 대각선 전환 패스로 공격을 시작합니다.' },
+        { code: 'LIB', name: '리베로', duties: ['지원', '공격'], desc: '볼 소유 시 미드필드까지 전진해 중원 수적 우위를 만듭니다.' },
+        { code: 'WCB', name: '와이드 센터백', duties: ['지원', '공격'], desc: '3백 측면에서 넓게 벌려 서며 하프스페이스 전진과 오버래핑에 가담합니다.' }
       ],
       FB: [
-        { code: 'FB',  name: '풀백', duties: ['수비', '지원', '공격'], desc: '수비 안정성을 지키면서 상황에 맞춰 측면 공격을 지원하는 균형 잡힌 풀백입니다.' },
-        { code: 'WB',  name: '윙백', duties: ['수비', '지원', '공격'], desc: '측면 터치라인 전체를 오르내리며 폭을 넓히고 크로스를 공급합니다.' },
-        { code: 'CWB', name: '컴플리트 윙백', duties: ['지원', '공격'], desc: '높은 자유도를 갖고 측면 돌파와 안쪽 침투를 모두 수행하는 공격형 윙백입니다.' },
-        { code: 'IWB', name: '인버티드 윙백', duties: ['수비', '지원', '공격'], desc: '공격 시 중앙 미드필더 지역으로 좁혀 들어와 중원 점유와 역습 차단을 돕습니다.' },
-        { code: 'IFB', name: '인버티드 풀백', duties: ['수비'], desc: '공격 시 중앙으로 좁혀 3백의 일원처럼 후방 빌드업과 잔류 수비를 담당합니다.' },
-        { code: 'NFB', name: '단순한 풀백', duties: ['수비'], desc: '오버래핑을 자제하고 자기 진영 측면 수비에만 집중합니다.' }
+        { code: 'FB',  name: '풀백', duties: ['수비', '지원', '공격'], desc: '측면 빌드업 출구 역할을 하며 상황에 맞춰 오버래핑을 시도합니다.' },
+        { code: 'WB',  name: '윙백', duties: ['지원', '공격'], desc: '터치라인을 따라 높게 전진해 측면 폭을 넓히고 크로스를 공급합니다.' },
+        { code: 'CWB', name: '컴플리트 윙백', duties: ['지원', '공격'], desc: '높은 자유도로 측면 돌파와 안쪽 침투를 모두 수행합니다.' },
+        { code: 'IWB', name: '인버티드 윙백', duties: ['지원', '공격'], desc: '중앙 미드필더 지역으로 좁혀 들어와 중원 점유와 2차 전개에 가담합니다.' },
+        { code: 'IFB', name: '인버티드 풀백', duties: ['수비'], desc: '중앙으로 좁혀 3백의 일원처럼 후방 빌드업과 잔류 수비를 담당합니다.' }
       ],
       DM: [
-        { code: 'DM',  name: '수비형 미드필더', duties: ['수비', '지원'], desc: '포백 앞을 보호하며 공수 연결 고리 역할을 수행합니다.' },
+        { code: 'DM',  name: '수비형 미드필더', duties: ['수비', '지원'], desc: '후방과 중원을 안정적으로 연결하며 볼 순환의 축이 됩니다.' },
         { code: 'DLP', name: '딥 라잉 플레이메이커', duties: ['수비', '지원'], desc: '낮은 위치에서 정교한 패스로 경기 템포와 방향을 조율합니다.' },
-        { code: 'BWM', name: '볼 위닝 미드필더', duties: ['수비', '지원'], desc: '강한 압박과 태클로 상대 공을 탈취한 뒤 간결하게 패스합니다.' },
-        { code: 'A',   name: '앵커', duties: ['수비'], desc: '자리를 지키며 수비 라인 앞 중앙 공간을 철저히 봉쇄합니다.' },
-        { code: 'HB',  name: '하프백', duties: ['수비'], desc: '빌드업 시 두 센터백 사이로 내려와 라볼피아나(3백) 형태를 만듭니다.' },
-        { code: 'REG', name: '레지스타', duties: ['지원'], desc: '후방에서 자유롭게 움직이며 창의적인 패스로 공격을 지휘합니다.' },
-        { code: 'RPM', name: '로밍 플레이메이커', duties: ['지원'], desc: '넓은 활동량으로 패스 줄기를 찾아다니며 경기 전체를 조율합니다.' },
-        { code: 'VOL', name: '세군도 볼란테', duties: ['지원', '공격'], desc: '투볼란테 위치에서 출발해 박스 안까지 늦게 침투하는 공격적 수비형 미드필더입니다.' }
+        { code: 'HB',  name: '하프백', duties: ['수비'], desc: '두 센터백 사이로 내려와 라볼피아나(3백) 빌드업 형태를 만듭니다.' },
+        { code: 'REG', name: '레지스타', duties: ['지원'], desc: '자유롭게 움직이며 창의적인 전진 패스로 공격을 지휘합니다.' },
+        { code: 'RPM', name: '로밍 플레이메이커', duties: ['지원'], desc: '넓은 활동량으로 패스 줄기를 찾아다니며 경기 리듬을 주도합니다.' },
+        { code: 'VOL', name: '세군도 볼란테', duties: ['지원', '공격'], desc: '투볼란테에서 출발해 페널티 박스 안까지 늦게 침투합니다.' }
       ],
       CM: [
-        { code: 'CM',  name: '중앙 미드필더', duties: ['수비', '지원', '공격'], desc: '임무에 따라 공수 밸런스를 유연하게 조절하는 표준 중앙 미드필더입니다.' },
-        { code: 'BBM', name: '박스 투 박스 미드필더', duties: ['지원'], desc: '양쪽 페널티 박스 사이를 끊임없이 오가며 수비와 득점 가담을 모두 수행합니다.' },
-        { code: 'MEZ', name: '메짤라', duties: ['지원', '공격'], desc: '하프스페이스와 측면으로 빠져나가 공격 숫자를 늘리는 반측면 미드필더입니다.' },
-        { code: 'CAR', name: '카릴레로', duties: ['지원'], desc: '중원과 측면 사이를 좌우로 커버하며 오버래핑하는 풀백의 뒷공간을 메웁니다.' },
-        { code: 'AP',  name: '어드밴스드 플레이메이커', duties: ['지원', '공격'], desc: '상대 미드필드와 수비 라인 사이 공간에서 킬패스를 공급합니다.' },
-        { code: 'DLP', name: '딥 라잉 플레이메이커', duties: ['수비', '지원'], desc: '중원 후방에서 시야를 넓히고 방향 전환 패스로 경기를 설계합니다.' },
-        { code: 'BWM', name: '볼 위닝 미드필더', duties: ['수비', '지원'], desc: '중원에서 적극적으로 볼을 경합해 소유권을 되찾아옵니다.' },
-        { code: 'RPM', name: '로밍 플레이메이커', duties: ['지원'], desc: '동료와 삼각형을 만들며 끊임없이 이동해 공격 리듬을 주도합니다.' }
+        { code: 'CM',  name: '중앙 미드필더', duties: ['수비', '지원', '공격'], desc: '임무에 따라 후방 연결 또는 박스 침투를 유연하게 수행합니다.' },
+        { code: 'BBM', name: '박스 투 박스', duties: ['지원'], desc: '중원과 상대 박스 사이를 오가며 연계와 세컨드볼 슈팅에 가담합니다.' },
+        { code: 'MEZ', name: '메짤라', duties: ['지원', '공격'], desc: '하프스페이스와 측면으로 빠져나가 공격 숫자를 늘립니다.' },
+        { code: 'AP',  name: '어드밴스드 플메', duties: ['지원', '공격'], desc: '상대 라인 사이 공간에서 킬패스로 결정적 찬스를 만듭니다.' },
+        { code: 'DLP', name: '딥 라잉 플메', duties: ['수비', '지원'], desc: '중원 후방에서 방향 전환 패스로 상대 블록을 흔듭니다.' },
+        { code: 'RPM', name: '로밍 플메', duties: ['지원'], desc: '동료와 삼각형을 만들며 끊임없이 이동해 점유율을 높입니다.' }
       ],
       WM: [
-        { code: 'WM',  name: '측면 미드필더', duties: ['수비', '지원', '공격'], desc: '측면 수비 가담과 공격 전개를 균형 있게 수행합니다.' },
+        { code: 'WM',  name: '측면 미드필더', duties: ['지원', '공격'], desc: '측면에서 안정적인 연계와 크로스로 공격을 지원합니다.' },
         { code: 'W',   name: '윙어', duties: ['지원', '공격'], desc: '터치라인을 넓게 쓰며 돌파 후 크로스를 올립니다.' },
-        { code: 'IW',  name: '인버티드 윙어', duties: ['지원', '공격'], desc: '측면에서 안쪽 하프스페이스로 파고들어 패스·슈팅 각을 만듭니다.' },
-        { code: 'WP',  name: '와이드 플레이메이커', duties: ['지원', '공격'], desc: '측면에서 중앙으로 들어와 플레이메이커처럼 공격을 조립합니다.' },
-        { code: 'DW',  name: '수비형 윙어', duties: ['수비', '지원'], desc: '상대 풀백을 강하게 압박해 측면 빌드업을 원천 차단합니다.' }
+        { code: 'IW',  name: '인버티드 윙어', duties: ['지원', '공격'], desc: '안쪽 하프스페이스로 파고들어 패스·슈팅 각을 만듭니다.' },
+        { code: 'WP',  name: '와이드 플메', duties: ['지원', '공격'], desc: '측면에서 중앙으로 들어와 플레이메이커처럼 공격을 조립합니다.' }
       ],
       AM: [
         { code: 'AM',  name: '공격형 미드필더', duties: ['지원', '공격'], desc: '2선 중앙에서 연계와 박스 침투를 고르게 수행합니다.' },
-        { code: 'AP',  name: '어드밴스드 플레이메이커', duties: ['지원', '공격'], desc: '라인 사이 공간(포켓)을 점유하며 결정적인 스루패스를 찔러줍니다.' },
-        { code: 'SS',  name: '섀도우 스트라이커', duties: ['공격'], desc: '최전방 공격수가 만든 공간으로 폭발적으로 침투해 직접 득점을 노립니다.' },
-        { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '수비 부담을 줄이고 프리롤로 움직이며 창의적인 찬스를 만들어냅니다.' },
-        { code: 'EG',  name: '엔간체', duties: ['지원'], desc: '고정된 중앙 축 역할을 하며 주변 동료들에게 정확한 패스를 배급합니다.' }
+        { code: 'AP',  name: '어드밴스드 플메', duties: ['지원', '공격'], desc: '포켓 공간을 점유하며 결정적인 스루패스를 찔러줍니다.' },
+        { code: 'SS',  name: '섀도우 스트라이커', duties: ['공격'], desc: '최전방 공격수가 만든 공간으로 폭발적으로 침투해 득점을 노립니다.' },
+        { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '프리롤로 움직이며 창의적인 찬스를 만들어냅니다.' },
+        { code: 'EG',  name: '엔간체', duties: ['지원'], desc: '고정된 중앙 축으로 주변 동료들에게 정확한 패스를 배급합니다.' }
       ],
       W: [
         { code: 'W',   name: '윙어', duties: ['지원', '공격'], desc: '측면 폭을 최대로 유지하며 1대1 돌파와 정발 크로스를 시도합니다.' },
-        { code: 'IF',  name: '인사이드 포워드', duties: ['지원', '공격'], desc: '측면에서 페널티 박스 안쪽으로 대각선 침투해 직접 슈팅을 마무리합니다.' },
-        { code: 'IW',  name: '인버티드 윙어', duties: ['지원', '공격'], desc: '안쪽으로 좁혀 들어오며 컷백·스루패스로 찬스를 창출하고 풀백에게 측면을 열어줍니다.' },
-        { code: 'RMD', name: '라움도이터', duties: ['공격'], desc: '공이 없는 상태에서 상대 수비 사각지대를 찾아 들어가 득점을 노리는 공간 연주자입니다.' },
-        { code: 'AP',  name: '어드밴스드 플레이메이커', duties: ['지원', '공격'], desc: '측면에서 하프스페이스로 이동해 볼을 소유하고 공격을 조율합니다.' },
-        { code: 'WTM', name: '와이드 타겟 포워드', duties: ['지원', '공격'], desc: '상대 풀백과의 피지컬·공중볼 경합 우위를 활용해 세컨드볼을 따냅니다.' },
-        { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '측면과 중앙을 자유롭게 오가며 수비 라인을 흔듭니다.' }
+        { code: 'IF',  name: '인사이드 포워드', duties: ['지원', '공격'], desc: '페널티 박스 안쪽으로 대각선 침투해 직접 슈팅을 마무리합니다.' },
+        { code: 'IW',  name: '인버티드 윙어', duties: ['지원', '공격'], desc: '안쪽으로 좁혀 들어오며 컷백·스루패스로 찬스를 창출합니다.' },
+        { code: 'RMD', name: '라움도이터', duties: ['공격'], desc: '상대 수비 사각지대를 찾아 들어가 득점을 노리는 공간 연주자입니다.' },
+        { code: 'AP',  name: '어드밴스드 플메', duties: ['지원', '공격'], desc: '측면에서 하프스페이스로 이동해 공격을 조율합니다.' },
+        { code: 'WTM', name: '와이드 타겟 포워드', duties: ['지원', '공격'], desc: '상대 풀백과의 공중볼 경합 우위를 활용해 세컨드볼을 따냅니다.' }
       ],
       ST: [
         { code: 'AF',  name: '어드밴스드 포워드', duties: ['공격'], desc: '상대 최종 수비 라인 뒷공간을 끊임없이 노리며 득점을 책임집니다.' },
         { code: 'DLF', name: '딥 라잉 포워드', duties: ['지원', '공격'], desc: '2선 쪽으로 내려와 등을 지고 볼을 받아주며 동료의 침투를 돕습니다.' },
-        { code: 'PF',  name: '프레싱 포워드', duties: ['수비', '지원', '공격'], desc: '상대 센터백과 골키퍼를 강하게 압박해 실수를 유도합니다.' },
-        { code: 'CF',  name: '컴플리트 포워드', duties: ['지원', '공격'], desc: '연계, 포스트플레이, 뒷공간 침투를 모두 높은 수준으로 수행합니다.' },
+        { code: 'CF',  name: '컴플리트 포워드', duties: ['지원', '공격'], desc: '연계, 포스트플레이, 뒷공간 침투를 모두 수행합니다.' },
         { code: 'P',   name: '포처', duties: ['공격'], desc: '페널티 박스 안에서 오프사이드 라인을 타며 원터치 마무리에 집중합니다.' },
         { code: 'TF',  name: '타겟 포워드', duties: ['지원', '공격'], desc: '피지컬과 공중볼을 앞세워 롱패스의 종착점이 되어줍니다.' },
-        { code: 'F9',  name: '폴스 나인', duties: ['지원'], desc: '중원까지 깊숙이 내려와 상대 센터백을 끌어내고 윙어·메짤라에게 뒷공간을 열어줍니다.' },
+        { code: 'F9',  name: '폴스 나인', duties: ['지원'], desc: '중원까지 내려와 상대 센터백을 끌어내고 뒷공간을 열어줍니다.' },
         { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '최전방에서 자유롭게 내려오거나 측면으로 빠지며 공격을 조율합니다.' }
       ]
     };
 
-    const DUTY_SHORT = { '수비': '수', '지원': '지', '공격': '공', '스토퍼': '스', '커버': '커' };
+    /* 수비 시 (Out-of-Possession) FM 역할 */
+    const FM_DEF_ROLES = {
+      GK: [
+        { code: 'GK', name: '라인 키퍼', duties: ['수비'], desc: '골라인 근처를 지키며 슈팅 선방과 크로스 처리에 집중합니다.' },
+        { code: 'SK', name: '스위퍼 키퍼', duties: ['수비', '지원'], desc: '높은 수비 라인의 배후 공간을 미리 뛰어나와 차단합니다.' }
+      ],
+      CB: [
+        { code: 'CD',  name: '중앙 수비수', duties: ['수비', '스토퍼', '커버'], desc: '수비 라인을 정렬하며 대인 마크와 지역 방어를 수행합니다.' },
+        { code: 'STP', name: '전진 스토퍼', duties: ['스토퍼'], desc: '상대 공격수가 공을 받기 전에 과감히 튀어나가 압박·차단합니다.' },
+        { code: 'COV', name: '커버링 CB', duties: ['커버'], desc: '한 발 뒤에 머물며 파트너 뒷공간으로 들어오는 침투 패스를 정리합니다.' },
+        { code: 'WCB', name: '측면 커버 CB', duties: ['수비'], desc: '측면 채널로 빠져나가는 상대 윙어와 하프스페이스 침투를 막습니다.' }
+      ],
+      FB: [
+        { code: 'FB',  name: '수비형 풀백', duties: ['수비'], desc: '포백 간격을 유지하며 상대 윙어의 1대1 돌파와 크로스를 차단합니다.' },
+        { code: 'PFB', name: '프레싱 풀백', duties: ['지원', '압박'], desc: '상대 측면 빌드업 시 높게 전진해 터치라인 쪽으로 압박을 겁니다.' },
+        { code: 'TFB', name: '인사이드 좁힘 풀백', duties: ['수비'], desc: '반대편 크로스 상황에서 중앙으로 좁혀 파포스트 침투를 막습니다.' },
+        { code: 'NFB', name: '단순한 풀백', duties: ['수비'], desc: '위험 지역에서 확실한 클리어링과 대인 수비에만 집중합니다.' }
+      ],
+      DM: [
+        { code: 'A',   name: '앵커', duties: ['수비'], desc: '포백 앞 중앙 구역을 지키며 상대 10번으로 들어오는 패스를 봉쇄합니다.' },
+        { code: 'BWM', name: '볼 위닝 미드필더', duties: ['수비', '압박'], desc: '적극적으로 볼 소유자를 추격해 태클로 소유권을 탈취합니다.' },
+        { code: 'SCR', name: '패스 길목 스크리너', duties: ['수비', '지원'], desc: '커버 섀도우로 중앙 전진 패스 각도를 지우며 상대를 측면으로 유도합니다.' },
+        { code: 'DM',  name: '수비형 미드필더', duties: ['수비', '지원'], desc: '수비 블록의 중심을 지키며 빈 공간을 유기적으로 커버합니다.' }
+      ],
+      CM: [
+        { code: 'BWM', name: '볼 위닝 미드필더', duties: ['수비', '압박'], desc: '중원에서 강한 대인 압박으로 상대 빌드업 리듬을 끊어냅니다.' },
+        { code: 'CAR', name: '카릴레로 (측면 커버)', duties: ['지원'], desc: '중원과 측면 사이를 좌우로 커버하며 하프스페이스 침투를 막습니다.' },
+        { code: 'PCM', name: '프레싱 미드필더', duties: ['지원', '압박'], desc: '전방 압박 트리거에 맞춰 상대 수비형 미드필더까지 높게 올라가 압박합니다.' },
+        { code: 'HCM', name: '홀딩 미드필더', duties: ['수비'], desc: '라인 간격을 좁게 유지하며 역습 시 중앙 돌파를 저지합니다.' }
+      ],
+      WM: [
+        { code: 'DW',  name: '수비형 윙어', duties: ['수비', '압박'], desc: '상대 풀백의 전진을 강하게 압박해 측면 빌드업을 원천 차단합니다.' },
+        { code: 'TWM', name: '트래킹 미드필더', duties: ['수비', '지원'], desc: '상대 윙백을 끝까지 따라 내려와 측면 수적 열세를 방지합니다.' },
+        { code: 'SWM', name: '측면 압축 미드필더', duties: ['수비'], desc: '볼이 반대편에 있을 때 중앙으로 좁혀 4-4-2 블록을 단단히 닫습니다.' }
+      ],
+      AM: [
+        { code: 'PAM', name: '프레싱 공미', duties: ['지원', '압박'], desc: '최전방과 함께 1차 압박선을 형성해 상대 센터백의 시야를 가립니다.' },
+        { code: 'S10', name: '상대 6번 마킹', duties: ['수비'], desc: '상대 핵심 앵커/레지스타를 밀착 마크해 후방 빌드업의 축을 지웁니다.' },
+        { code: 'CAM', name: '역습 대기 공미', duties: ['공격'], desc: '수비 가담을 최소화하고 탈취 직후 빠른 역습의 연결 고리가 됩니다.' }
+      ],
+      W: [
+        { code: 'DW',  name: '수비형 윙어', duties: ['수비', '압박'], desc: '상대 풀백·센터백 사이의 패스 길을 압박하며 측면으로 몰아냅니다.' },
+        { code: 'TW',  name: '트래킹 윙어', duties: ['수비', '지원'], desc: '수비 시 미드필드 라인까지 내려와 4-5-1/4-4-2 블록을 완성합니다.' },
+        { code: 'OW',  name: '역습 대기 윙어', duties: ['공격'], desc: '높은 위치에 머물러 상대 풀백의 오버래핑을 견제하고 역습을 준비합니다.' }
+      ],
+      ST: [
+        { code: 'PF',  name: '프레싱 포워드', duties: ['수비', '압박'], desc: '상대 센터백과 골키퍼를 쉴 새 없이 압박해 롱킥을 유도합니다.' },
+        { code: 'CS',  name: '커버 섀도우 포워드', duties: ['지원'], desc: '상대 수비형 미드필더를 등지고 서서 중앙 패스 길목을 차단합니다.' },
+        { code: 'OS',  name: '역습 대기 스트라이커', duties: ['공격'], desc: '체력을 아끼며 최전방에 남아 탈취 즉시 뒷공간 역습을 노립니다.' }
+      ]
+    };
+
+    const DUTY_SHORT = { '수비': '수', '지원': '지', '공격': '공', '스토퍼': '스', '커버': '커', '압박': '압' };
     const getDutyGroup = (duty) => {
-      if (duty === '공격') return 'att';
+      if (duty === '공격' || duty === '압박') return 'att';
       if (duty === '지원') return 'sup';
       return 'def';
     };
 
-    /* 공격 시 포메이션 (각 슬롯별 FM 구역 zone 명시) */
     const ATT_FORMATIONS = {
       "3-2-5": [
         {pos:"GK",zone:"GK",x:11,y:50},
@@ -613,6 +707,91 @@
       ]
     };
 
+    /* 데모 실시간 경기 시나리오 (선발 라인업 + 분별 이벤트) */
+    const DEMO_MATCHES = [
+      {
+        id: 'demo-pl-1',
+        label: '[PL LIVE] Tottenham vs Arsenal',
+        homeTeam: 'Tottenham',
+        awayTeam: 'Arsenal',
+        homeForm: '4-3-3',
+        awayForm: '4-2-3-1',
+        homeXI: [
+          { name: 'Guglielmo Vicario', number: 1, pos: 'GK' },
+          { name: 'Pedro Porro', number: 23, pos: 'DF' },
+          { name: 'Cristian Romero', number: 17, pos: 'DF' },
+          { name: 'Micky van de Ven', number: 37, pos: 'DF' },
+          { name: 'Destiny Udogie', number: 13, pos: 'DF' },
+          { name: 'Rodrigo Bentancur', number: 30, pos: 'MF' },
+          { name: 'Pape Matar Sarr', number: 29, pos: 'MF' },
+          { name: 'James Maddison', number: 10, pos: 'MF' },
+          { name: 'Dejan Kulusevski', number: 21, pos: 'FW' },
+          { name: 'Dominic Solanke', number: 19, pos: 'FW' },
+          { name: 'Son Heung-min', number: 7, pos: 'FW' }
+        ],
+        awayXI: [
+          { name: 'David Raya', number: 22, pos: 'GK' },
+          { name: 'Ben White', number: 4, pos: 'DF' },
+          { name: 'William Saliba', number: 2, pos: 'DF' },
+          { name: 'Gabriel Magalhães', number: 6, pos: 'DF' },
+          { name: 'Riccardo Calafiori', number: 33, pos: 'DF' },
+          { name: 'Thomas Partey', number: 5, pos: 'MF' },
+          { name: 'Declan Rice', number: 41, pos: 'MF' },
+          { name: 'Bukayo Saka', number: 7, pos: 'MF' },
+          { name: 'Martin Ødegaard', number: 8, pos: 'MF' },
+          { name: 'Gabriel Martinelli', number: 11, pos: 'MF' },
+          { name: 'Kai Havertz', number: 29, pos: 'FW' }
+        ],
+        events: [
+          { min: "1'", h: 0, a: 0, text: "킥오프! 양 팀 공식 선발 라인업이 보드에 반영되었습니다." },
+          { min: "24'", h: 1, a: 0, text: "⚽ 24' 홈 득점! 하프스페이스 침투 연계로 선제골 (1-0)" },
+          { min: "53'", h: 1, a: 1, text: "⚽ 53' 원정 동점골! 세트피스 세컨드볼 마무리 (1-1)" },
+          { min: "67'", h: 1, a: 1, text: "🟥 67' 원정 수비수 퇴장! 10명 체제 전환 및 자동 재배치" },
+          { min: "74'", h: 2, a: 1, text: "⚽ 74' 홈 역전골! 수적 우위 측면 전환 마무리 (2-1)" }
+        ]
+      },
+      {
+        id: 'demo-bl-1',
+        label: '[BL LIVE] Bayern Munich vs Leverkusen',
+        homeTeam: 'Bayern Munich',
+        awayTeam: 'Leverkusen',
+        homeForm: '4-2-3-1',
+        awayForm: '3-4-2-1',
+        homeXI: [
+          { name: 'Manuel Neuer', number: 1, pos: 'GK' },
+          { name: 'Konrad Laimer', number: 27, pos: 'DF' },
+          { name: 'Dayot Upamecano', number: 2, pos: 'DF' },
+          { name: 'Kim Min-jae', number: 3, pos: 'DF' },
+          { name: 'Alphonso Davies', number: 19, pos: 'DF' },
+          { name: 'Joshua Kimmich', number: 6, pos: 'MF' },
+          { name: 'Aleksandar Pavlović', number: 45, pos: 'MF' },
+          { name: 'Michael Olise', number: 17, pos: 'MF' },
+          { name: 'Jamal Musiala', number: 42, pos: 'MF' },
+          { name: 'Kingsley Coman', number: 11, pos: 'MF' },
+          { name: 'Harry Kane', number: 9, pos: 'FW' }
+        ],
+        awayXI: [
+          { name: 'Lukáš Hrádecký', number: 1, pos: 'GK' },
+          { name: 'Edmond Tapsoba', number: 12, pos: 'DF' },
+          { name: 'Jonathan Tah', number: 4, pos: 'DF' },
+          { name: 'Piero Hincapié', number: 3, pos: 'DF' },
+          { name: 'Jeremie Frimpong', number: 30, pos: 'MF' },
+          { name: 'Granit Xhaka', number: 34, pos: 'MF' },
+          { name: 'Exequiel Palacios', number: 25, pos: 'MF' },
+          { name: 'Álex Grimaldo', number: 20, pos: 'MF' },
+          { name: 'Florian Wirtz', number: 10, pos: 'FW' },
+          { name: 'Amine Adli', number: 21, pos: 'FW' },
+          { name: 'Victor Boniface', number: 22, pos: 'FW' }
+        ],
+        events: [
+          { min: "1'", h: 0, a: 0, text: "킥오프! 4-2-3-1 vs 3-4-2-1 선발 라인업 적용 완료" },
+          { min: "38'", h: 0, a: 1, text: "⚽ 38' 원정 선제골! 빠른 역습 전환 마무리 (0-1)" },
+          { min: "62'", h: 1, a: 1, text: "⚽ 62' 홈 동점골! 하프스페이스 컷백 득점 (1-1)" },
+          { min: "79'", h: 1, a: 1, text: "🟥 79' 홈 미드필더 퇴장! 10명 수적 열세 대응 모드 가동" }
+        ]
+      }
+    ];
+
     const TEN_MAN_FORMS = new Set(["4-4-1", "5-3-1", "4-3-2", "3-4-2"]);
     const BLOCK_LABELS = { high: '하이 프레스', mid: '미들 블록', low: '로우 블록' };
     const LANE_NAMES = ['상단 측면(윙)', '상단 하프스페이스', '중앙 레인', '하단 하프스페이스', '하단 측면(윙)'];
@@ -630,7 +809,15 @@
       keyframes: [],
       activeScene: -1,
       isPlaying: false,
-      animFrameId: null
+      animFrameId: null,
+      live: {
+        mode: 'demo',
+        autoFollow: false,
+        timerId: null,
+        demoStep: 0,
+        apiFixtures: [],
+        seenEventIds: new Set()
+      }
     };
 
     const pitch = document.getElementById('pitch');
@@ -640,8 +827,29 @@
     const statusMsg = document.getElementById('statusMsg');
     const memoEl = document.getElementById('tacticMemo');
     const diagTargetEl = document.getElementById('diagTarget');
+    const liveFixtureSelect = document.getElementById('liveFixtureSelect');
+    const liveScoreboard = document.getElementById('liveScoreboard');
+    const liveTicker = document.getElementById('liveTicker');
 
     const activeStarters = (side) => state[side].starters.filter(p => !p.redCard);
+
+    function isAttacking(side) {
+      return (side === 'home' && state.phase === 'home_att') || (side === 'away' && state.phase === 'away_att');
+    }
+
+    function getRoleCatalog(isAtt, zone) {
+      return (isAtt ? FM_ATT_ROLES[zone] : FM_DEF_ROLES[zone]) || [];
+    }
+
+    function getActiveRoleInfo(side, p) {
+      const att = isAttacking(side);
+      return {
+        isAtt: att,
+        zone: p.zone || (att ? p.attZone : p.defZone) || 'CM',
+        role: att ? (p.attRole || '') : (p.defRole || ''),
+        duty: att ? (p.attDuty || '') : (p.defDuty || '')
+      };
+    }
 
     function detectZoneFromCoords(side, x, y, pos) {
       const nx = side === 'home' ? x : 100 - x;
@@ -665,18 +873,25 @@
       }
     }
 
-    function validatePlayerRole(p) {
-      const allowed = FM_ROLES[p.zone] || [];
-      const found = allowed.find(r => r.code === p.role);
+    function validatePhaseRole(p, isAtt) {
+      const zone = isAtt ? p.attZone : p.defZone;
+      const roleKey = isAtt ? 'attRole' : 'defRole';
+      const dutyKey = isAtt ? 'attDuty' : 'defDuty';
+      const allowed = getRoleCatalog(isAtt, zone);
+      const found = allowed.find(r => r.code === p[roleKey]);
       if (!found) {
-        p.role = '';
-        p.duty = '';
-      } else if (!found.duties.includes(p.duty)) {
-        p.duty = found.duties[0];
+        p[roleKey] = '';
+        p[dutyKey] = '';
+      } else if (!found.duties.includes(p[dutyKey])) {
+        p[dutyKey] = found.duties[0];
       }
     }
 
     async function init() {
+      const savedKey = localStorage.getItem('tactical_apifootball_key') || '';
+      document.getElementById('apiFootballKey').value = savedKey;
+      populateLiveFixtureDropdown();
+
       try {
         const res = await fetch('./data/processed/5leagues_players.json');
         if (!res.ok) throw new Error('JSON 파일을 찾을 수 없습니다.');
@@ -697,6 +912,21 @@
       const teams = Object.keys(db[lSel.value] || {});
       tSel.innerHTML = teams.map(t => `<option value="${t}">${t}</option>`).join('');
       if (teams.length) tSel.value = teams[Math.min(defaultIdx, teams.length - 1)];
+    }
+
+    function selectTeamByName(side, targetName) {
+      const lower = String(targetName || '').toLowerCase();
+      for (const league of Object.keys(db)) {
+        const teams = Object.keys(db[league]);
+        const matched = teams.find(t => t.toLowerCase().includes(lower) || lower.includes(t.toLowerCase()));
+        if (matched) {
+          document.getElementById(side + 'League').value = league;
+          populateTeamSelect(side, 0);
+          document.getElementById(side + 'Team').value = matched;
+          return matched;
+        }
+      }
+      return null;
     }
 
     function setupSelectors(leagues) {
@@ -720,10 +950,6 @@
         loadTeam(side);
       });
       diagTargetEl.addEventListener('change', renderDiagnosis);
-    }
-
-    function isAttacking(side) {
-      return (side === 'home' && state.phase === 'home_att') || (side === 'away' && state.phase === 'away_att');
     }
 
     function applyBlockShift(slot, blockType) {
@@ -762,13 +988,325 @@
       stopPlayback();
       const league = document.getElementById(side + 'League').value;
       const team = document.getElementById(side + 'Team').value;
-      const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p, redCard: false, role: '', duty: '', zone: 'CM' }));
+      const rawPlayers = (db[league]?.[team] || []).map(p => ({
+        ...p, redCard: false,
+        attRole: '', attDuty: '', attZone: 'CM',
+        defRole: '', defDuty: '', defZone: 'CM',
+        zone: 'CM'
+      }));
       state[side].starters = rawPlayers.slice(0, 11);
       state[side].bench = rawPlayers.slice(11);
       if (state.selected?.side === side) state.selected = null;
       applyDualFormations(side, false);
     }
 
+    /* =========================
+       실시간 경기 팔로우 & 라인업 반영
+       ========================= */
+    function findPlayerStatsFromDB(name, fallbackPos) {
+      const target = String(name || '').toLowerCase();
+      for (const league of Object.keys(db)) {
+        for (const team of Object.keys(db[league])) {
+          const hit = (db[league][team] || []).find(p => p.name.toLowerCase() === target)
+            || (db[league][team] || []).find(p => p.name.toLowerCase().includes(target) && target.length > 4);
+          if (hit) return { ...hit };
+        }
+      }
+      return {
+        name,
+        number: 99,
+        pos: fallbackPos || 'MF',
+        minutes: 900,
+        pas: 75,
+        def: 72,
+        fin: 74
+      };
+    }
+
+    function applyOfficialLineup(side, xiList, formationStr) {
+      const league = document.getElementById(side + 'League').value;
+      const team = document.getElementById(side + 'Team').value;
+      const rosterPool = [...(db[league]?.[team] || [])];
+
+      const starters = xiList.slice(0, 11).map((item, idx) => {
+        const base = findPlayerStatsFromDB(item.name, item.pos);
+        return {
+          ...base,
+          name: item.name || base.name,
+          number: item.number || base.number || (idx + 1),
+          pos: item.pos || base.pos,
+          redCard: false,
+          attRole: '', attDuty: '', attZone: 'CM',
+          defRole: '', defDuty: '', defZone: 'CM',
+          zone: 'CM'
+        };
+      });
+
+      const usedNames = new Set(starters.map(s => s.name.toLowerCase()));
+      const bench = rosterPool.filter(p => !usedNames.has(p.name.toLowerCase())).map(p => ({ ...p }));
+
+      state[side].starters = starters;
+      state[side].bench = bench;
+      if (state.selected?.side === side) state.selected = null;
+
+      if (formationStr && ATT_FORMATIONS[formationStr]) {
+        document.getElementById(side + 'AttForm').value = formationStr;
+      }
+      applyDualFormations(side, true);
+    }
+
+    function populateLiveFixtureDropdown() {
+      if (state.live.mode === 'demo') {
+        liveFixtureSelect.innerHTML = DEMO_MATCHES.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+      } else {
+        liveFixtureSelect.innerHTML = state.live.apiFixtures.length
+          ? state.live.apiFixtures.map(f => `<option value="${f.id}">${f.label}</option>`).join('')
+          : `<option value="">[경기 조회]를 눌러 라이브 경기 로드</option>`;
+      }
+    }
+
+    function applyDemoEvent(match, stepIdx) {
+      const clamped = Math.max(0, Math.min(stepIdx, match.events.length - 1));
+      const ev = match.events[clamped];
+      liveScoreboard.textContent = `${match.homeTeam} ${ev.h} - ${ev.a} ${match.awayTeam} (${ev.min})`;
+      liveTicker.textContent = ev.text;
+
+      // 데모 시나리오의 퇴장 이벤트 반영
+      if (match.id === 'demo-pl-1' && clamped >= 3) {
+        const targetIdx = state.away.starters.findIndex(p => p.name.includes('Saliba'));
+        if (targetIdx !== -1 && !state.away.starters[targetIdx].redCard) {
+          toggleRedCard('away', targetIdx, true);
+        }
+      }
+      if (match.id === 'demo-bl-1' && clamped >= 3) {
+        const targetIdx = state.home.starters.findIndex(p => p.name.includes('Pavlović'));
+        if (targetIdx !== -1 && !state.home.starters[targetIdx].redCard) {
+          toggleRedCard('home', targetIdx, true);
+        }
+      }
+    }
+
+    async function handleApplyLineup() {
+      stopAutoFollow();
+      state.live.seenEventIds.clear();
+
+      if (state.live.mode === 'demo') {
+        const match = DEMO_MATCHES.find(m => m.id === liveFixtureSelect.value) || DEMO_MATCHES[0];
+        selectTeamByName('home', match.homeTeam);
+        selectTeamByName('away', match.awayTeam);
+        applyOfficialLineup('home', match.homeXI, match.homeForm);
+        applyOfficialLineup('away', match.awayXI, match.awayForm);
+        state.live.demoStep = 0;
+        applyDemoEvent(match, 0);
+        document.getElementById('liveBadge').classList.add('synced');
+        statusMsg.textContent = `실시간 선발 라인업 반영됨: ${match.homeTeam} vs ${match.awayTeam}`;
+        return;
+      }
+
+      // API-Football 모드
+      const apiKey = document.getElementById('apiFootballKey').value.trim();
+      const fixtureId = liveFixtureSelect.value;
+      if (!apiKey || !fixtureId) {
+        alert('API-Football 키를 저장하고 경기를 먼저 조회·선택해 주세요.');
+        return;
+      }
+
+      try {
+        const headers = { 'x-apisports-key': apiKey };
+        const [fixRes, lineRes] = await Promise.all([
+          fetch(`https://v3.football.api-sports.io/fixtures?id=${fixtureId}`, { headers }),
+          fetch(`https://v3.football.api-sports.io/fixtures/lineups?fixture=${fixtureId}`, { headers })
+        ]);
+        const fixJson = await fixRes.json();
+        const lineJson = await lineRes.json();
+
+        const fix = fixJson.response?.[0];
+        const lines = lineJson.response || [];
+        if (!fix || lines.length < 2) throw new Error('아직 공식 라인업이 발표되지 않았거나 API 응답이 비어 있습니다.');
+
+        const hName = fix.teams.home.name;
+        const aName = fix.teams.away.name;
+        selectTeamByName('home', hName);
+        selectTeamByName('away', aName);
+
+        const hLine = lines.find(l => l.team.id === fix.teams.home.id) || lines[0];
+        const aLine = lines.find(l => l.team.id === fix.teams.away.id) || lines[1];
+
+        const mapApiXI = (lineObj) => (lineObj.startXI || []).map(entry => ({
+          name: entry.player?.name || 'Player',
+          number: entry.player?.number || 1,
+          pos: entry.player?.pos || 'MF'
+        }));
+
+        applyOfficialLineup('home', mapApiXI(hLine), hLine.formation);
+        applyOfficialLineup('away', mapApiXI(aLine), aLine.formation);
+
+        const gh = fix.goals?.home ?? 0;
+        const ga = fix.goals?.away ?? 0;
+        const elapsed = fix.fixture?.status?.elapsed ?? 0;
+        liveScoreboard.textContent = `${hName} ${gh} - ${ga} ${aName} (${elapsed}')`;
+        liveTicker.textContent = `공식 라인업 반영 완료 (${hLine.formation || '-'} vs ${aLine.formation || '-'})`;
+        document.getElementById('liveBadge').classList.add('synced');
+      } catch (err) {
+        alert('라이브 라인업 불러오기 실패: ' + err.message);
+      }
+    }
+
+    async function pollApiFixtureEvents() {
+      const apiKey = document.getElementById('apiFootballKey').value.trim();
+      const fixtureId = liveFixtureSelect.value;
+      if (!apiKey || !fixtureId) return;
+
+      try {
+        const headers = { 'x-apisports-key': apiKey };
+        const res = await fetch(`https://v3.football.api-sports.io/fixtures?id=${fixtureId}`, { headers });
+        const json = await res.json();
+        const fix = json.response?.[0];
+        if (!fix) return;
+
+        const hName = fix.teams.home.name;
+        const aName = fix.teams.away.name;
+        const gh = fix.goals?.home ?? 0;
+        const ga = fix.goals?.away ?? 0;
+        const elapsed = fix.fixture?.status?.elapsed ?? 0;
+        liveScoreboard.textContent = `${hName} ${gh} - ${ga} ${aName} (${elapsed}')`;
+
+        const events = fix.events || [];
+        for (const ev of events) {
+          const evKey = `${ev.time?.elapsed}-${ev.team?.id}-${ev.type}-${ev.player?.name}`;
+          if (state.live.seenEventIds.has(evKey)) continue;
+          state.live.seenEventIds.add(evKey);
+
+          const side = ev.team?.id === fix.teams.home.id ? 'home' : 'away';
+          if (ev.type === 'Card' && (ev.detail === 'Red Card' || ev.detail === 'Second Yellow card')) {
+            const pName = (ev.player?.name || '').toLowerCase();
+            const idx = state[side].starters.findIndex(p => p.name.toLowerCase().includes(pName));
+            if (idx !== -1 && !state[side].starters[idx].redCard) {
+              toggleRedCard(side, idx, true);
+              liveTicker.textContent = `🟥 ${ev.time?.elapsed}' ${ev.player?.name} 퇴장! (10인 전술 자동 전환)`;
+            }
+          } else if (ev.type === 'subst') {
+            const outName = (ev.player?.name || '').toLowerCase();
+            const inName = ev.assist?.name || '';
+            const sIdx = state[side].starters.findIndex(p => p.name.toLowerCase().includes(outName));
+            if (sIdx !== -1 && inName) {
+              const outP = state[side].starters[sIdx];
+              const subStats = findPlayerStatsFromDB(inName, outP.pos);
+              state[side].starters[sIdx] = {
+                ...outP,
+                ...subStats,
+                name: inName,
+                redCard: false
+              };
+              renderAll();
+              liveTicker.textContent = `🔄 ${ev.time?.elapsed}' 교체: ${outP.name} → ${inName}`;
+            }
+          } else if (ev.type === 'Goal') {
+            liveTicker.textContent = `⚽ ${ev.time?.elapsed}' 득점! ${ev.player?.name} (${hName} ${gh}-${ga} ${aName})`;
+          }
+        }
+      } catch (err) {
+        console.error('폴링 오류:', err);
+      }
+    }
+
+    function startAutoFollow() {
+      if (state.live.autoFollow) return;
+      state.live.autoFollow = true;
+      const btn = document.getElementById('btnToggleLive');
+      btn.textContent = '⏹ 팔로우 정지';
+      btn.classList.add('live-on');
+      document.getElementById('liveBadge').classList.add('synced');
+
+      if (state.live.mode === 'demo') {
+        const match = DEMO_MATCHES.find(m => m.id === liveFixtureSelect.value) || DEMO_MATCHES[0];
+        if (!state.home.starters.length) handleApplyLineup();
+        state.live.timerId = setInterval(() => {
+          if (state.live.demoStep + 1 < match.events.length) {
+            state.live.demoStep++;
+            applyDemoEvent(match, state.live.demoStep);
+          } else {
+            stopAutoFollow();
+            liveTicker.textContent = '데모 라이브 시나리오 종료 (다시 누르거나 1스텝으로 확인 가능)';
+          }
+        }, 3500);
+      } else {
+        pollApiFixtureEvents();
+        state.live.timerId = setInterval(pollApiFixtureEvents, 60000);
+      }
+    }
+
+    function stopAutoFollow() {
+      state.live.autoFollow = false;
+      if (state.live.timerId) {
+        clearInterval(state.live.timerId);
+        state.live.timerId = null;
+      }
+      const btn = document.getElementById('btnToggleLive');
+      btn.textContent = '▶ 자동 팔로우';
+      btn.classList.remove('live-on');
+    }
+
+    document.getElementById('liveSourceMode').addEventListener('change', (e) => {
+      stopAutoFollow();
+      state.live.mode = e.target.value;
+      populateLiveFixtureDropdown();
+    });
+
+    document.getElementById('btnApplyLineup').onclick = handleApplyLineup;
+    document.getElementById('btnToggleLive').onclick = () => {
+      if (state.live.autoFollow) stopAutoFollow();
+      else startAutoFollow();
+    };
+    document.getElementById('btnStepDemo').onclick = () => {
+      if (state.live.mode !== 'demo') {
+        alert('데모 라이브 모드에서 동작하는 버튼입니다.');
+        return;
+      }
+      const match = DEMO_MATCHES.find(m => m.id === liveFixtureSelect.value) || DEMO_MATCHES[0];
+      if (state.live.demoStep === 0 && liveScoreboard.textContent === '대기 중') {
+        handleApplyLineup();
+        return;
+      }
+      if (state.live.demoStep + 1 < match.events.length) {
+        state.live.demoStep++;
+      }
+      applyDemoEvent(match, state.live.demoStep);
+    };
+
+    document.getElementById('btnApiKeyToggle').onclick = () => {
+      document.getElementById('apiKeyBox').classList.toggle('open');
+    };
+    document.getElementById('btnSaveApiKey').onclick = () => {
+      const k = document.getElementById('apiFootballKey').value.trim();
+      localStorage.setItem('tactical_apifootball_key', k);
+      alert('브라우저(localStorage)에 API 키가 저장되었습니다.');
+    };
+    document.getElementById('btnFetchLiveFixtures').onclick = async () => {
+      const apiKey = document.getElementById('apiFootballKey').value.trim();
+      if (!apiKey) { alert('API-Football 키를 먼저 입력하세요.'); return; }
+      try {
+        const res = await fetch('https://v3.football.api-sports.io/fixtures?live=all', {
+          headers: { 'x-apisports-key': apiKey }
+        });
+        const json = await res.json();
+        const list = (json.response || []).map(f => ({
+          id: String(f.fixture.id),
+          label: `[${f.fixture.status.elapsed}'] ${f.teams.home.name} ${f.goals.home}-${f.goals.away} ${f.teams.away.name}`
+        }));
+        state.live.apiFixtures = list;
+        state.live.mode = 'api';
+        document.getElementById('liveSourceMode').value = 'api';
+        populateLiveFixtureDropdown();
+        liveTicker.textContent = list.length ? `라이브 경기 ${list.length}건 조회됨` : '현재 진행 중인 라이브 경기가 없습니다.';
+      } catch (err) {
+        alert('경기 조회 오류: ' + err.message);
+      }
+    };
+
+    /* =========================
+       포메이션 & 역할·임무 로직
+       ========================= */
     function applyDualFormations(side, animate = false) {
       stopPlayback();
       const attName = document.getElementById(side + 'AttForm').value;
@@ -790,9 +1328,13 @@
         p.attX = side === 'home' ? aSlot.x : 100 - aSlot.x;
         p.attY = side === 'home' ? aSlot.y : 100 - aSlot.y;
         p.attZone = aSlot.zone || 'CM';
+
         p.defX = side === 'home' ? dSlot.x : 100 - dSlot.x;
         p.defY = side === 'home' ? dSlot.y : 100 - dSlot.y;
         p.defZone = dRaw.zone || 'CM';
+
+        validatePhaseRole(p, true);
+        validatePhaseRole(p, false);
       });
 
       syncActiveCoords(animate);
@@ -806,7 +1348,6 @@
           p.y = att ? p.attY : p.defY;
           p.zone = att ? (p.attZone || detectZoneFromCoords(side, p.x, p.y, p.pos))
                        : (p.defZone || detectZoneFromCoords(side, p.x, p.y, p.pos));
-          validatePlayerRole(p);
         });
       });
 
@@ -858,7 +1399,6 @@
     document.getElementById('btnPhaseHomeAtt').onclick = () => setPhase('home_att');
     document.getElementById('btnPhaseAwayAtt').onclick = () => setPhase('away_att');
 
-    /* 커버 섀도우 렌더링 */
     function renderCoverShadows() {
       if (!state.showShadows) {
         shadowSvg.innerHTML = '';
@@ -894,17 +1434,20 @@
       shadowSvg.innerHTML = cones;
     }
 
-    /* FM 역할 및 임무 변경 */
     window.setPlayerRole = function(side, idx, roleCode) {
       const p = state[side].starters[idx];
       if (!p) return;
-      p.role = roleCode;
+      const att = isAttacking(side);
+      const roleKey = att ? 'attRole' : 'defRole';
+      const dutyKey = att ? 'attDuty' : 'defDuty';
+
+      p[roleKey] = roleCode;
       if (!roleCode) {
-        p.duty = '';
+        p[dutyKey] = '';
       } else {
-        const roleObj = (FM_ROLES[p.zone] || []).find(r => r.code === roleCode);
-        if (roleObj && !roleObj.duties.includes(p.duty)) {
-          p.duty = roleObj.duties[0];
+        const roleObj = getRoleCatalog(att, p.zone).find(r => r.code === roleCode);
+        if (roleObj && !roleObj.duties.includes(p[dutyKey])) {
+          p[dutyKey] = roleObj.duties[0];
         }
       }
       renderPlayers();
@@ -914,12 +1457,12 @@
     window.setPlayerDuty = function(side, idx, duty) {
       const p = state[side].starters[idx];
       if (!p) return;
-      p.duty = duty;
+      const att = isAttacking(side);
+      p[att ? 'attDuty' : 'defDuty'] = duty;
       renderPlayers();
       renderInspector();
     };
 
-    /* 퇴장 처리 & 복구 */
     window.toggleRedCard = function(side, idx, isRed) {
       stopPlayback();
       const p = state[side].starters[idx];
@@ -984,11 +1527,12 @@
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
 
+          const { role, duty } = getActiveRoleInfo(side, p);
           let roleHtml = '';
-          if (p.role) {
-            const dShort = p.duty ? `(${DUTY_SHORT[p.duty] || p.duty[0]})` : '';
-            const dCls = `duty-${getDutyGroup(p.duty)}`;
-            roleHtml = `<span class="role-badge ${dCls}">${p.role}${dShort}</span>`;
+          if (role) {
+            const dShort = duty ? `(${DUTY_SHORT[duty] || duty[0]})` : '';
+            const dCls = `duty-${getDutyGroup(duty)}`;
+            roleHtml = `<span class="role-badge ${dCls}">${role}${dShort}</span>`;
           }
           el.innerHTML = `${roleHtml}${p.number}<span class="player-label">${p.name.split(' ').slice(-1)[0]}</span>`;
 
@@ -1018,7 +1562,7 @@
                 state.selected = { side, index: idx };
                 renderAll();
               } else {
-                validatePlayerRole(p);
+                validatePhaseRole(p, isAttacking(side));
                 renderPlayers();
                 renderInspector();
                 renderDiagnosis();
@@ -1202,32 +1746,43 @@
         : '';
 
       if (!state.selected) {
-        info.innerHTML = '피치 위 선수를 클릭하면 현재 자리에서 가능한 FM 역할과 임무를 설정할 수 있습니다.';
+        info.innerHTML = '피치 위 선수를 클릭하면 현재 국면(공격/수비)과 자리에 맞는 FM 역할을 따로 설정할 수 있습니다.';
         benchList.innerHTML = '';
         return;
       }
       const { side, index } = state.selected;
       const p = state[side].starters[index];
-      const zone = p.zone || detectZoneFromCoords(side, p.x, p.y, p.pos);
-      const allowedRoles = FM_ROLES[zone] || [];
-      const selectedRoleObj = allowedRoles.find(r => r.code === p.role);
+      const { isAtt, zone, role, duty } = getActiveRoleInfo(side, p);
+      const allowedRoles = getRoleCatalog(isAtt, zone);
+      const selectedRoleObj = allowedRoles.find(r => r.code === role);
 
       const roleOptsHtml = `<option value="">역할 없음 (기본)</option>` + allowedRoles.map(r =>
-        `<option value="${r.code}" ${p.role === r.code ? 'selected' : ''}>${r.code} · ${r.name}</option>`
+        `<option value="${r.code}" ${role === r.code ? 'selected' : ''}>${r.code} · ${r.name}</option>`
       ).join('');
 
       let dutyHtml = '';
       let descHtml = '';
       if (selectedRoleObj) {
         dutyHtml = `<div class="duty-group">` + selectedRoleObj.duties.map(d => {
-          const activeCls = p.duty === d ? `active-${getDutyGroup(d)}` : '';
+          const activeCls = duty === d ? `active-${getDutyGroup(d)}` : '';
           return `<button class="duty-btn ${activeCls}" onclick="setPlayerDuty('${side}', ${index}, '${d}')">${d}</button>`;
         }).join('') + `</div>`;
-        descHtml = `<div class="role-desc"><b>${selectedRoleObj.name} (${p.duty})</b><br/>${selectedRoleObj.desc}</div>`;
+        descHtml = `<div class="role-desc"><b>${selectedRoleObj.name} (${duty})</b><br/>${selectedRoleObj.desc}</div>`;
       }
 
+      const otherLabel = isAtt ? '🛡️ 수비 시 역할' : '⚔️ 공격 시 역할';
+      const otherRole = isAtt ? p.defRole : p.attRole;
+      const otherDuty = isAtt ? p.defDuty : p.attDuty;
+      const otherZone = isAtt ? p.defZone : p.attZone;
+      const otherText = otherRole
+        ? `<b>${otherRole}(${DUTY_SHORT[otherDuty] || otherDuty})</b> [${otherZone}]`
+        : `미지정 [${otherZone}] — 상단 국면 전환 후 설정 가능`;
+
       info.innerHTML = `
-        <div class="zone-pill">📍 현재 자리: ${ZONE_LABELS[zone] || zone}</div>
+        <div class="phase-pill-row">
+          <span class="phase-tag ${isAtt ? 'att' : 'def'}">${isAtt ? '⚔️ 공격 시 역할' : '🛡️ 수비 시 역할'}</span>
+          <span class="zone-pill">📍 ${ZONE_LABELS[zone] || zone}</span>
+        </div>
         <div style="color:#fff; font-weight:700; margin-bottom:5px;">
           [${p.pos}] #${p.number} ${p.name}
         </div>
@@ -1243,6 +1798,7 @@
         </div>
         ${dutyHtml}
         ${descHtml}
+        <div class="other-phase-note">${otherLabel}: ${otherText}</div>
         <button class="redcard-btn" onclick="toggleRedCard('${side}', ${index}, true)">
           🟥 이 선수 퇴장 처리 (수적 열세 테스트)
         </button>
@@ -1265,10 +1821,9 @@
         ...inP,
         redCard: false,
         zone: outP.zone,
-        attZone: outP.attZone,
-        defZone: outP.defZone,
-        role: outP.role || '',
-        duty: outP.duty || '',
+        attZone: outP.attZone, defZone: outP.defZone,
+        attRole: outP.attRole || '', attDuty: outP.attDuty || '',
+        defRole: outP.defRole || '', defDuty: outP.defDuty || '',
         x: outP.x, y: outP.y,
         attX: outP.attX, attY: outP.attY,
         defX: outP.defX, defY: outP.defY
@@ -1277,7 +1832,7 @@
       renderAll();
     };
 
-    /* 공 드래그 */
+    /* 공 & 화살표 드로잉 */
     ballEl.addEventListener('pointerdown', (e) => {
       if (state.tool !== 'move' || state.isPlaying) return;
       e.stopPropagation();
@@ -1293,7 +1848,6 @@
       window.addEventListener('pointerup', onUp);
     });
 
-    /* 화살표 드로잉 */
     pitch.addEventListener('pointerdown', (e) => {
       if (state.tool === 'move' || state.isPlaying) return;
       const rect = pitch.getBoundingClientRect();
@@ -1328,8 +1882,14 @@
     function captureSnapshot() {
       return {
         phase: state.phase,
-        homePos: state.home.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard, zone: p.zone, role: p.role, duty: p.duty })),
-        awayPos: state.away.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard, zone: p.zone, role: p.role, duty: p.duty })),
+        homePos: state.home.starters.map(p => ({
+          x: p.x, y: p.y, redCard: !!p.redCard, zone: p.zone,
+          attRole: p.attRole, attDuty: p.attDuty, defRole: p.defRole, defDuty: p.defDuty
+        })),
+        awayPos: state.away.starters.map(p => ({
+          x: p.x, y: p.y, redCard: !!p.redCard, zone: p.zone,
+          attRole: p.attRole, attDuty: p.attDuty, defRole: p.defRole, defDuty: p.defDuty
+        })),
         ball: { x: state.ball.x, y: state.ball.y },
         drawings: state.drawings.map(d => ({ ...d })),
         memo: memoEl.value
@@ -1352,8 +1912,10 @@
           if (p) {
             p.x = pos.x; p.y = pos.y; p.redCard = !!pos.redCard;
             if (pos.zone) p.zone = pos.zone;
-            if (pos.role !== undefined) p.role = pos.role;
-            if (pos.duty !== undefined) p.duty = pos.duty;
+            if (pos.attRole !== undefined) p.attRole = pos.attRole;
+            if (pos.attDuty !== undefined) p.attDuty = pos.attDuty;
+            if (pos.defRole !== undefined) p.defRole = pos.defRole;
+            if (pos.defDuty !== undefined) p.defDuty = pos.defDuty;
           }
         });
       });
@@ -1485,7 +2047,7 @@
       const hTeam = document.getElementById('homeTeam').value || 'Home';
       const aTeam = document.getElementById('awayTeam').value || 'Away';
       const payload = {
-        version: '2.3',
+        version: '2.5',
         savedAt: new Date().toISOString(),
         phase: state.phase,
         showShadows: state.showShadows,
@@ -1568,7 +2130,7 @@
       reader.readAsText(file, 'utf-8');
     });
 
-    /* 고해상도 PNG 내보내기 (커버 섀도우 & FM 역할+임무 배지 포함) */
+    /* 고해상도 PNG 내보내기 */
     document.getElementById('btnExportPng').onclick = () => {
       stopPlayback();
       const W = 1680, HEADER_H = 72, PITCH_H = 1088, H = HEADER_H + PITCH_H;
@@ -1723,10 +2285,11 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(String(p.number), px, py);
 
-          if (p.role) {
-            const dGroup = getDutyGroup(p.duty);
-            const dShort = p.duty ? `(${DUTY_SHORT[p.duty] || p.duty[0]})` : '';
-            const tag = `${p.role}${dShort}`;
+          const { role, duty } = getActiveRoleInfo(side, p);
+          if (role) {
+            const dGroup = getDutyGroup(duty);
+            const dShort = duty ? `(${DUTY_SHORT[duty] || duty[0]})` : '';
+            const tag = `${role}${dShort}`;
             ctx.font = 'bold 15px Pretendard, sans-serif';
             const rw = ctx.measureText(tag).width + 14;
             ctx.fillStyle = dutyBgMap[dGroup];
