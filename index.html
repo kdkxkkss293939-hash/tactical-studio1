@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tactical Studio — 5대 리그 공수 전환 & 수적 열세 전술 보드</title>
+  <title>Tactical Studio — 5대 리그 FM 역할 전술 보드</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -63,7 +63,7 @@
     .phase-box select { font-size: 11px; padding: 3px 6px; }
 
     /* 메인 레이아웃 */
-    main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 335px; min-height: 0; }
+    main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 345px; min-height: 0; }
     .board-area { display: flex; flex-direction: column; padding: 10px 14px; gap: 8px; min-height: 0; min-width: 0; }
     .toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .status-msg { margin-left: auto; font-size: 12px; color: var(--muted); }
@@ -76,8 +76,10 @@
       border: 2px solid rgba(255,255,255,0.85); border-radius: 8px; overflow: hidden;
       user-select: none; touch-action: none; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    .pitch-svg, .draw-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .lanes { position: absolute; inset: 0; display: grid; grid-template-rows: 18% 18% 28% 18% 18%; pointer-events: none; }
+    .pitch-svg, .shadow-svg, .draw-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .shadow-svg { z-index: 2; }
+    .draw-svg { z-index: 6; }
+    .lanes { position: absolute; inset: 0; display: grid; grid-template-rows: 18% 18% 28% 18% 18%; pointer-events: none; z-index: 1; }
     .lanes.hidden { display: none; }
     .lanes div { border-bottom: 1px dashed rgba(255,255,255,0.28); }
     .lanes div:nth-child(2), .lanes div:nth-child(4) { background: rgba(250, 204, 21, 0.08); }
@@ -101,6 +103,16 @@
       background: rgba(15,23,42,0.84); color: #fff; font-size: 10px; font-weight: 600;
       padding: 1px 5px; border-radius: 4px; white-space: nowrap; pointer-events: none;
     }
+    .role-badge {
+      position: absolute; bottom: 33px; left: 50%; transform: translateX(-50%);
+      font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 3px;
+      white-space: nowrap; pointer-events: none; box-shadow: 0 2px 5px rgba(0,0,0,0.55);
+      letter-spacing: 0.2px;
+    }
+    .role-badge.duty-def { background: #38bdf8; color: #082f49; }
+    .role-badge.duty-sup { background: #facc15; color: #0f172a; }
+    .role-badge.duty-att { background: #fb7185; color: #fff; }
+
     .ball {
       position: absolute; transform: translate(-50%, -50%);
       width: 18px; height: 18px; border-radius: 50%; z-index: 8; cursor: grab;
@@ -158,7 +170,28 @@
     }
     .diag-sub-btn:hover { background: var(--accent); color: #052e16; }
 
-    /* 퇴장 버튼 & 명단 */
+    /* FM 역할 & 임무 선택 박스 */
+    .zone-pill {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+      border-radius: 4px; background: rgba(56, 189, 248, 0.16); border: 1px solid var(--home);
+      color: #7dd3fc; margin-bottom: 6px;
+    }
+    .role-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .role-row label { font-size: 11px; color: var(--warn); font-weight: 700; white-space: nowrap; }
+    .role-row select { flex: 1; font-size: 11px; padding: 4px 6px; }
+    .duty-group { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+    .duty-btn {
+      flex: 1; font-size: 11px; padding: 4px 6px; font-weight: 700;
+      background: #1e293b; color: var(--muted); border: 1px solid var(--border);
+    }
+    .duty-btn.active-def { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+    .duty-btn.active-sup { background: #facc15; color: #0f172a; border-color: #facc15; }
+    .duty-btn.active-att { background: #fb7185; color: #fff; border-color: #fb7185; }
+    .role-desc {
+      margin-top: 6px; font-size: 11px; line-height: 1.4; color: #cbd5e1;
+      background: #1e293b; padding: 6px 8px; border-radius: 5px; border-left: 2px solid var(--warn);
+    }
+
     .redcard-btn {
       margin-top: 7px; width: 100%; background: rgba(220, 38, 38, 0.18);
       border: 1px solid #ef4444; color: #fca5a5; font-weight: 700; padding: 5px 8px;
@@ -171,7 +204,7 @@
     }
     .sentoff-chip:hover { background: #dc2626; color: #fff; }
 
-    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 145px; overflow-y: auto; }
+    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 135px; overflow-y: auto; }
     .bench-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 6px 8px; background: #1e293b; border-radius: 6px; font-size: 12px;
@@ -286,11 +319,12 @@
         <button id="toolRun">⇢ 침투</button>
         <button id="btnClearDraw">🧹 선 지우기</button>
         <button id="btnLanes" class="active">📐 5레인</button>
-        <button id="btnResetPos">↺ 포메이션 정렬</button>
+        <button id="btnShadows" title="수비 팀의 패스 길목 차단 영역(커버 섀도우) 표시">👁️ 커버 섀도우</button>
+        <button id="btnResetPos">↺ 정렬</button>
         <span class="divider"></span>
-        <button id="btnSaveJson">💾 JSON 저장</button>
-        <button id="btnLoadJson">📂 불러오기</button>
-        <button id="btnExportPng">📸 PNG 저장</button>
+        <button id="btnSaveJson">💾 JSON</button>
+        <button id="btnLoadJson">📂 열기</button>
+        <button id="btnExportPng">📸 PNG</button>
         <input type="file" id="loadFileInput" accept=".json" style="display:none" />
         <span class="status-msg" id="statusMsg">데이터 불러오는 중...</span>
       </div>
@@ -307,6 +341,7 @@
             <rect x="995" y="248" width="55" height="184" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
           </svg>
           <div class="lanes" id="lanes"><div></div><div></div><div></div><div></div><div></div></div>
+          <svg class="shadow-svg" id="shadowSvg" viewBox="0 0 1050 680" preserveAspectRatio="none"></svg>
           <svg class="draw-svg" id="drawSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
             <defs>
               <marker id="arrowSolid" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
@@ -354,9 +389,9 @@
       </div>
 
       <div class="card">
-        <h3>👤 선택 선수 · 퇴장 & 교체</h3>
+        <h3>👤 선택 선수 · FM 역할/임무 · 교체</h3>
         <div id="selectedInfo" style="font-size:12px; color:var(--muted); margin-bottom:8px;">
-          피치 위 선수를 클릭하면 능력치 확인, 퇴장 처리 및 벤치 교체가 가능합니다.
+          피치 위 선수를 클릭하면 현재 자리에서 가능한 FM 역할과 임무를 설정할 수 있습니다.
         </div>
         <div id="sentOffArea"></div>
         <div class="bench-list" id="benchList" style="margin-top:8px;"></div>
@@ -364,123 +399,217 @@
 
       <div class="card">
         <h3>💡 전술 메모 ("왜?")</h3>
-        <textarea id="tacticMemo" placeholder="예: 퇴장 발생 후 4-4-1 미들 블록으로 전환해 중앙을 잠그고 원톱 역습을 노린다."></textarea>
+        <textarea id="tacticMemo" placeholder="예: 좌측 풀백을 IFB(수)로 두어 후방 3백을 만들고, 우측 메짤라가 하프스페이스를 침투한다."></textarea>
       </div>
     </aside>
   </main>
 
   <script>
-    /* 공격 시(In-Possession) 기준 좌표 (11인 + 10인 전용 포함) */
-    const ATT_FORMATIONS = {
-      "3-2-5": [
-        {pos:"GK",x:11,y:50},
-        {pos:"DF",x:34,y:24},{pos:"DF",x:31,y:50},{pos:"DF",x:34,y:76},
-        {pos:"MF",x:49,y:38},{pos:"MF",x:49,y:62},
-        {pos:"DF",x:67,y:10},{pos:"MF",x:65,y:30},{pos:"FW",x:75,y:50},{pos:"FW",x:65,y:70},{pos:"FW",x:67,y:90}
+    /* =========================
+       FM 포지션별 역할 & 임무 DB
+       ========================= */
+    const ZONE_LABELS = {
+      GK: 'GK · 골키퍼',
+      CB: 'CB · 중앙 수비수',
+      FB: 'FB/WB · 풀백 / 윙백',
+      DM: 'DM · 수비형 미드필더',
+      CM: 'CM · 중앙 미드필더',
+      WM: 'WM · 측면 미드필더',
+      AM: 'AM · 공격형 미드필더',
+      W:  'W · 측면 공격수(윙어)',
+      ST: 'ST · 스트라이커'
+    };
+
+    const FM_ROLES = {
+      GK: [
+        { code: 'GK', name: '골키퍼', duties: ['수비'], desc: '골문 방어에 집중하고 위험 부담이 적은 안전한 패스로 공을 전개합니다.' },
+        { code: 'SK', name: '스위퍼 키퍼', duties: ['수비', '지원', '공격'], desc: '수비 라인 뒷공간을 적극 커버하며 후방 빌드업의 시발점 역할을 합니다.' }
       ],
-      "2-3-5": [
-        {pos:"GK",x:11,y:50},
-        {pos:"DF",x:32,y:36},{pos:"DF",x:32,y:64},
-        {pos:"DF",x:47,y:25},{pos:"MF",x:46,y:50},{pos:"DF",x:47,y:75},
-        {pos:"FW",x:68,y:10},{pos:"MF",x:66,y:30},{pos:"FW",x:76,y:50},{pos:"MF",x:66,y:70},{pos:"FW",x:68,y:90}
+      CB: [
+        { code: 'CD',  name: '중앙 수비수', duties: ['수비', '스토퍼', '커버'], desc: '상대 공격수를 막고 위험 지역을 정리하는 정통 센터백입니다.' },
+        { code: 'BPD', name: '볼 플레잉 디펜더', duties: ['수비', '스토퍼', '커버'], desc: '후방에서 전진 패스나 롱패스로 직접 공격을 전개하는 빌드업형 센터백입니다.' },
+        { code: 'NCB', name: '단순한 중앙 수비수', duties: ['수비', '스토퍼', '커버'], desc: '빌드업 위험을 최소화하고 확실한 클리어링과 대인 수비에 집중합니다.' },
+        { code: 'LIB', name: '리베로', duties: ['지원', '공격'], desc: '공격 시 수비 라인에서 미드필드까지 전진해 중원 수적 우위를 만듭니다.' },
+        { code: 'WCB', name: '와이드 센터백', duties: ['수비', '지원', '공격'], desc: '3백 측면에서 넓게 벌려 서며 필요 시 오버래핑·언더래핑으로 공격에 가담합니다.' }
       ],
-      "4-3-3": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:36,y:13},{pos:"DF",x:30,y:37},{pos:"DF",x:30,y:63},{pos:"DF",x:36,y:87},
-        {pos:"MF",x:47,y:50},{pos:"MF",x:58,y:28},{pos:"MF",x:58,y:72},
-        {pos:"FW",x:71,y:14},{pos:"FW",x:75,y:50},{pos:"FW",x:71,y:86}
+      FB: [
+        { code: 'FB',  name: '풀백', duties: ['수비', '지원', '공격'], desc: '수비 안정성을 지키면서 상황에 맞춰 측면 공격을 지원하는 균형 잡힌 풀백입니다.' },
+        { code: 'WB',  name: '윙백', duties: ['수비', '지원', '공격'], desc: '측면 터치라인 전체를 오르내리며 폭을 넓히고 크로스를 공급합니다.' },
+        { code: 'CWB', name: '컴플리트 윙백', duties: ['지원', '공격'], desc: '높은 자유도를 갖고 측면 돌파와 안쪽 침투를 모두 수행하는 공격형 윙백입니다.' },
+        { code: 'IWB', name: '인버티드 윙백', duties: ['수비', '지원', '공격'], desc: '공격 시 중앙 미드필더 지역으로 좁혀 들어와 중원 점유와 역습 차단을 돕습니다.' },
+        { code: 'IFB', name: '인버티드 풀백', duties: ['수비'], desc: '공격 시 중앙으로 좁혀 3백의 일원처럼 후방 빌드업과 잔류 수비를 담당합니다.' },
+        { code: 'NFB', name: '단순한 풀백', duties: ['수비'], desc: '오버래핑을 자제하고 자기 진영 측면 수비에만 집중합니다.' }
       ],
-      "4-2-3-1": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:36,y:13},{pos:"DF",x:30,y:37},{pos:"DF",x:30,y:63},{pos:"DF",x:36,y:87},
-        {pos:"MF",x:46,y:38},{pos:"MF",x:46,y:62},
-        {pos:"MF",x:64,y:16},{pos:"MF",x:63,y:50},{pos:"MF",x:64,y:84},
-        {pos:"FW",x:75,y:50}
+      DM: [
+        { code: 'DM',  name: '수비형 미드필더', duties: ['수비', '지원'], desc: '포백 앞을 보호하며 공수 연결 고리 역할을 수행합니다.' },
+        { code: 'DLP', name: '딥 라잉 플레이메이커', duties: ['수비', '지원'], desc: '낮은 위치에서 정교한 패스로 경기 템포와 방향을 조율합니다.' },
+        { code: 'BWM', name: '볼 위닝 미드필더', duties: ['수비', '지원'], desc: '강한 압박과 태클로 상대 공을 탈취한 뒤 간결하게 패스합니다.' },
+        { code: 'A',   name: '앵커', duties: ['수비'], desc: '자리를 지키며 수비 라인 앞 중앙 공간을 철저히 봉쇄합니다.' },
+        { code: 'HB',  name: '하프백', duties: ['수비'], desc: '빌드업 시 두 센터백 사이로 내려와 라볼피아나(3백) 형태를 만듭니다.' },
+        { code: 'REG', name: '레지스타', duties: ['지원'], desc: '후방에서 자유롭게 움직이며 창의적인 패스로 공격을 지휘합니다.' },
+        { code: 'RPM', name: '로밍 플레이메이커', duties: ['지원'], desc: '넓은 활동량으로 패스 줄기를 찾아다니며 경기 전체를 조율합니다.' },
+        { code: 'VOL', name: '세군도 볼란테', duties: ['지원', '공격'], desc: '투볼란테 위치에서 출발해 박스 안까지 늦게 침투하는 공격적 수비형 미드필더입니다.' }
       ],
-      "3-4-2-1": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:32,y:24},{pos:"DF",x:29,y:50},{pos:"DF",x:32,y:76},
-        {pos:"MF",x:56,y:10},{pos:"MF",x:48,y:38},{pos:"MF",x:48,y:62},{pos:"MF",x:56,y:90},
-        {pos:"FW",x:66,y:31},{pos:"FW",x:66,y:69},{pos:"FW",x:75,y:50}
+      CM: [
+        { code: 'CM',  name: '중앙 미드필더', duties: ['수비', '지원', '공격'], desc: '임무에 따라 공수 밸런스를 유연하게 조절하는 표준 중앙 미드필더입니다.' },
+        { code: 'BBM', name: '박스 투 박스 미드필더', duties: ['지원'], desc: '양쪽 페널티 박스 사이를 끊임없이 오가며 수비와 득점 가담을 모두 수행합니다.' },
+        { code: 'MEZ', name: '메짤라', duties: ['지원', '공격'], desc: '하프스페이스와 측면으로 빠져나가 공격 숫자를 늘리는 반측면 미드필더입니다.' },
+        { code: 'CAR', name: '카릴레로', duties: ['지원'], desc: '중원과 측면 사이를 좌우로 커버하며 오버래핑하는 풀백의 뒷공간을 메웁니다.' },
+        { code: 'AP',  name: '어드밴스드 플레이메이커', duties: ['지원', '공격'], desc: '상대 미드필드와 수비 라인 사이 공간에서 킬패스를 공급합니다.' },
+        { code: 'DLP', name: '딥 라잉 플레이메이커', duties: ['수비', '지원'], desc: '중원 후방에서 시야를 넓히고 방향 전환 패스로 경기를 설계합니다.' },
+        { code: 'BWM', name: '볼 위닝 미드필더', duties: ['수비', '지원'], desc: '중원에서 적극적으로 볼을 경합해 소유권을 되찾아옵니다.' },
+        { code: 'RPM', name: '로밍 플레이메이커', duties: ['지원'], desc: '동료와 삼각형을 만들며 끊임없이 이동해 공격 리듬을 주도합니다.' }
       ],
-      "4-4-2": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:34,y:14},{pos:"DF",x:29,y:38},{pos:"DF",x:29,y:62},{pos:"DF",x:34,y:86},
-        {pos:"MF",x:56,y:13},{pos:"MF",x:50,y:38},{pos:"MF",x:50,y:62},{pos:"MF",x:56,y:87},
-        {pos:"FW",x:73,y:37},{pos:"FW",x:73,y:63}
+      WM: [
+        { code: 'WM',  name: '측면 미드필더', duties: ['수비', '지원', '공격'], desc: '측면 수비 가담과 공격 전개를 균형 있게 수행합니다.' },
+        { code: 'W',   name: '윙어', duties: ['지원', '공격'], desc: '터치라인을 넓게 쓰며 돌파 후 크로스를 올립니다.' },
+        { code: 'IW',  name: '인버티드 윙어', duties: ['지원', '공격'], desc: '측면에서 안쪽 하프스페이스로 파고들어 패스·슈팅 각을 만듭니다.' },
+        { code: 'WP',  name: '와이드 플레이메이커', duties: ['지원', '공격'], desc: '측면에서 중앙으로 들어와 플레이메이커처럼 공격을 조립합니다.' },
+        { code: 'DW',  name: '수비형 윙어', duties: ['수비', '지원'], desc: '상대 풀백을 강하게 압박해 측면 빌드업을 원천 차단합니다.' }
       ],
-      /* 10인 전용 공격 포메이션 */
-      "4-3-2": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:34,y:15},{pos:"DF",x:29,y:38},{pos:"DF",x:29,y:62},{pos:"DF",x:34,y:85},
-        {pos:"MF",x:52,y:26},{pos:"MF",x:48,y:50},{pos:"MF",x:52,y:74},
-        {pos:"FW",x:72,y:35},{pos:"FW",x:72,y:65}
+      AM: [
+        { code: 'AM',  name: '공격형 미드필더', duties: ['지원', '공격'], desc: '2선 중앙에서 연계와 박스 침투를 고르게 수행합니다.' },
+        { code: 'AP',  name: '어드밴스드 플레이메이커', duties: ['지원', '공격'], desc: '라인 사이 공간(포켓)을 점유하며 결정적인 스루패스를 찔러줍니다.' },
+        { code: 'SS',  name: '섀도우 스트라이커', duties: ['공격'], desc: '최전방 공격수가 만든 공간으로 폭발적으로 침투해 직접 득점을 노립니다.' },
+        { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '수비 부담을 줄이고 프리롤로 움직이며 창의적인 찬스를 만들어냅니다.' },
+        { code: 'EG',  name: '엔간체', duties: ['지원'], desc: '고정된 중앙 축 역할을 하며 주변 동료들에게 정확한 패스를 배급합니다.' }
       ],
-      "4-4-1": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:33,y:15},{pos:"DF",x:28,y:38},{pos:"DF",x:28,y:62},{pos:"DF",x:33,y:85},
-        {pos:"MF",x:55,y:14},{pos:"MF",x:49,y:38},{pos:"MF",x:49,y:62},{pos:"MF",x:55,y:86},
-        {pos:"FW",x:74,y:50}
+      W: [
+        { code: 'W',   name: '윙어', duties: ['지원', '공격'], desc: '측면 폭을 최대로 유지하며 1대1 돌파와 정발 크로스를 시도합니다.' },
+        { code: 'IF',  name: '인사이드 포워드', duties: ['지원', '공격'], desc: '측면에서 페널티 박스 안쪽으로 대각선 침투해 직접 슈팅을 마무리합니다.' },
+        { code: 'IW',  name: '인버티드 윙어', duties: ['지원', '공격'], desc: '안쪽으로 좁혀 들어오며 컷백·스루패스로 찬스를 창출하고 풀백에게 측면을 열어줍니다.' },
+        { code: 'RMD', name: '라움도이터', duties: ['공격'], desc: '공이 없는 상태에서 상대 수비 사각지대를 찾아 들어가 득점을 노리는 공간 연주자입니다.' },
+        { code: 'AP',  name: '어드밴스드 플레이메이커', duties: ['지원', '공격'], desc: '측면에서 하프스페이스로 이동해 볼을 소유하고 공격을 조율합니다.' },
+        { code: 'WTM', name: '와이드 타겟 포워드', duties: ['지원', '공격'], desc: '상대 풀백과의 피지컬·공중볼 경합 우위를 활용해 세컨드볼을 따냅니다.' },
+        { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '측면과 중앙을 자유롭게 오가며 수비 라인을 흔듭니다.' }
       ],
-      "3-4-2": [
-        {pos:"GK",x:10,y:50},
-        {pos:"DF",x:31,y:24},{pos:"DF",x:28,y:50},{pos:"DF",x:31,y:76},
-        {pos:"MF",x:54,y:12},{pos:"MF",x:48,y:38},{pos:"MF",x:48,y:62},{pos:"MF",x:54,y:88},
-        {pos:"FW",x:72,y:36},{pos:"FW",x:72,y:64}
+      ST: [
+        { code: 'AF',  name: '어드밴스드 포워드', duties: ['공격'], desc: '상대 최종 수비 라인 뒷공간을 끊임없이 노리며 득점을 책임집니다.' },
+        { code: 'DLF', name: '딥 라잉 포워드', duties: ['지원', '공격'], desc: '2선 쪽으로 내려와 등을 지고 볼을 받아주며 동료의 침투를 돕습니다.' },
+        { code: 'PF',  name: '프레싱 포워드', duties: ['수비', '지원', '공격'], desc: '상대 센터백과 골키퍼를 강하게 압박해 실수를 유도합니다.' },
+        { code: 'CF',  name: '컴플리트 포워드', duties: ['지원', '공격'], desc: '연계, 포스트플레이, 뒷공간 침투를 모두 높은 수준으로 수행합니다.' },
+        { code: 'P',   name: '포처', duties: ['공격'], desc: '페널티 박스 안에서 오프사이드 라인을 타며 원터치 마무리에 집중합니다.' },
+        { code: 'TF',  name: '타겟 포워드', duties: ['지원', '공격'], desc: '피지컬과 공중볼을 앞세워 롱패스의 종착점이 되어줍니다.' },
+        { code: 'F9',  name: '폴스 나인', duties: ['지원'], desc: '중원까지 깊숙이 내려와 상대 센터백을 끌어내고 윙어·메짤라에게 뒷공간을 열어줍니다.' },
+        { code: 'T',   name: '트레콰르티스타', duties: ['공격'], desc: '최전방에서 자유롭게 내려오거나 측면으로 빠지며 공격을 조율합니다.' }
       ]
     };
 
-    /* 수비 시(Out-of-Possession) 기준 좌표 (11인 + 10인 전용 포함) */
-    const DEF_FORMATIONS = {
-      "4-4-2": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:22,y:18},{pos:"DF",x:20,y:39},{pos:"DF",x:20,y:61},{pos:"DF",x:22,y:82},
-        {pos:"MF",x:36,y:18},{pos:"MF",x:35,y:39},{pos:"MF",x:35,y:61},{pos:"MF",x:36,y:82},
-        {pos:"FW",x:48,y:38},{pos:"FW",x:48,y:62}
+    const DUTY_SHORT = { '수비': '수', '지원': '지', '공격': '공', '스토퍼': '스', '커버': '커' };
+    const getDutyGroup = (duty) => {
+      if (duty === '공격') return 'att';
+      if (duty === '지원') return 'sup';
+      return 'def';
+    };
+
+    /* 공격 시 포메이션 (각 슬롯별 FM 구역 zone 명시) */
+    const ATT_FORMATIONS = {
+      "3-2-5": [
+        {pos:"GK",zone:"GK",x:11,y:50},
+        {pos:"DF",zone:"CB",x:34,y:24},{pos:"DF",zone:"CB",x:31,y:50},{pos:"DF",zone:"CB",x:34,y:76},
+        {pos:"MF",zone:"DM",x:49,y:38},{pos:"MF",zone:"DM",x:49,y:62},
+        {pos:"DF",zone:"W",x:67,y:10},{pos:"MF",zone:"AM",x:65,y:30},{pos:"FW",zone:"ST",x:75,y:50},{pos:"FW",zone:"AM",x:65,y:70},{pos:"FW",zone:"W",x:67,y:90}
       ],
-      "4-5-1": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:21,y:18},{pos:"DF",x:19,y:39},{pos:"DF",x:19,y:61},{pos:"DF",x:21,y:82},
-        {pos:"MF",x:35,y:14},{pos:"MF",x:34,y:32},{pos:"MF",x:33,y:50},{pos:"MF",x:34,y:68},{pos:"MF",x:35,y:86},
-        {pos:"FW",x:48,y:50}
-      ],
-      "5-4-1": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:21,y:12},{pos:"DF",x:19,y:31},{pos:"DF",x:18,y:50},{pos:"DF",x:19,y:69},{pos:"DF",x:21,y:88},
-        {pos:"MF",x:34,y:20},{pos:"MF",x:33,y:40},{pos:"MF",x:33,y:60},{pos:"MF",x:34,y:80},
-        {pos:"FW",x:46,y:50}
+      "2-3-5": [
+        {pos:"GK",zone:"GK",x:11,y:50},
+        {pos:"DF",zone:"CB",x:32,y:36},{pos:"DF",zone:"CB",x:32,y:64},
+        {pos:"DF",zone:"DM",x:47,y:25},{pos:"MF",zone:"DM",x:46,y:50},{pos:"DF",zone:"DM",x:47,y:75},
+        {pos:"FW",zone:"W",x:68,y:10},{pos:"MF",zone:"AM",x:66,y:30},{pos:"FW",zone:"ST",x:76,y:50},{pos:"MF",zone:"AM",x:66,y:70},{pos:"FW",zone:"W",x:68,y:90}
       ],
       "4-3-3": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:22,y:17},{pos:"DF",x:20,y:39},{pos:"DF",x:20,y:61},{pos:"DF",x:22,y:83},
-        {pos:"MF",x:34,y:50},{pos:"MF",x:36,y:30},{pos:"MF",x:36,y:70},
-        {pos:"FW",x:47,y:20},{pos:"FW",x:49,y:50},{pos:"FW",x:47,y:80}
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"FB",x:36,y:13},{pos:"DF",zone:"CB",x:30,y:37},{pos:"DF",zone:"CB",x:30,y:63},{pos:"DF",zone:"FB",x:36,y:87},
+        {pos:"MF",zone:"DM",x:47,y:50},{pos:"MF",zone:"CM",x:58,y:28},{pos:"MF",zone:"CM",x:58,y:72},
+        {pos:"FW",zone:"W",x:71,y:14},{pos:"FW",zone:"ST",x:75,y:50},{pos:"FW",zone:"W",x:71,y:86}
       ],
       "4-2-3-1": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:22,y:17},{pos:"DF",x:20,y:39},{pos:"DF",x:20,y:61},{pos:"DF",x:22,y:83},
-        {pos:"MF",x:32,y:39},{pos:"MF",x:32,y:61},
-        {pos:"MF",x:41,y:20},{pos:"MF",x:42,y:50},{pos:"MF",x:41,y:80},
-        {pos:"FW",x:49,y:50}
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"FB",x:36,y:13},{pos:"DF",zone:"CB",x:30,y:37},{pos:"DF",zone:"CB",x:30,y:63},{pos:"DF",zone:"FB",x:36,y:87},
+        {pos:"MF",zone:"DM",x:46,y:38},{pos:"MF",zone:"DM",x:46,y:62},
+        {pos:"MF",zone:"W",x:64,y:16},{pos:"MF",zone:"AM",x:63,y:50},{pos:"MF",zone:"W",x:64,y:84},
+        {pos:"FW",zone:"ST",x:75,y:50}
       ],
-      /* 10인 전용 수비 포메이션 */
-      "4-4-1": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:21,y:18},{pos:"DF",x:19,y:39},{pos:"DF",x:19,y:61},{pos:"DF",x:21,y:82},
-        {pos:"MF",x:35,y:18},{pos:"MF",x:34,y:39},{pos:"MF",x:34,y:61},{pos:"MF",x:35,y:82},
-        {pos:"FW",x:48,y:50}
+      "3-4-2-1": [
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"CB",x:32,y:24},{pos:"DF",zone:"CB",x:29,y:50},{pos:"DF",zone:"CB",x:32,y:76},
+        {pos:"MF",zone:"FB",x:56,y:10},{pos:"MF",zone:"CM",x:48,y:38},{pos:"MF",zone:"CM",x:48,y:62},{pos:"MF",zone:"FB",x:56,y:90},
+        {pos:"FW",zone:"AM",x:66,y:31},{pos:"FW",zone:"AM",x:66,y:69},{pos:"FW",zone:"ST",x:75,y:50}
       ],
-      "5-3-1": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:21,y:12},{pos:"DF",x:19,y:31},{pos:"DF",x:18,y:50},{pos:"DF",x:19,y:69},{pos:"DF",x:21,y:88},
-        {pos:"MF",x:34,y:28},{pos:"MF",x:33,y:50},{pos:"MF",x:34,y:72},
-        {pos:"FW",x:46,y:50}
+      "4-4-2": [
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"FB",x:34,y:14},{pos:"DF",zone:"CB",x:29,y:38},{pos:"DF",zone:"CB",x:29,y:62},{pos:"DF",zone:"FB",x:34,y:86},
+        {pos:"MF",zone:"WM",x:56,y:13},{pos:"MF",zone:"CM",x:50,y:38},{pos:"MF",zone:"CM",x:50,y:62},{pos:"MF",zone:"WM",x:56,y:87},
+        {pos:"FW",zone:"ST",x:73,y:37},{pos:"FW",zone:"ST",x:73,y:63}
       ],
       "4-3-2": [
-        {pos:"GK",x:6,y:50},
-        {pos:"DF",x:22,y:18},{pos:"DF",x:20,y:39},{pos:"DF",x:20,y:61},{pos:"DF",x:22,y:82},
-        {pos:"MF",x:35,y:28},{pos:"MF",x:34,y:50},{pos:"MF",x:35,y:72},
-        {pos:"FW",x:47,y:38},{pos:"FW",x:47,y:62}
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"FB",x:34,y:15},{pos:"DF",zone:"CB",x:29,y:38},{pos:"DF",zone:"CB",x:29,y:62},{pos:"DF",zone:"FB",x:34,y:85},
+        {pos:"MF",zone:"CM",x:52,y:26},{pos:"MF",zone:"DM",x:48,y:50},{pos:"MF",zone:"CM",x:52,y:74},
+        {pos:"FW",zone:"ST",x:72,y:35},{pos:"FW",zone:"ST",x:72,y:65}
+      ],
+      "4-4-1": [
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"FB",x:33,y:15},{pos:"DF",zone:"CB",x:28,y:38},{pos:"DF",zone:"CB",x:28,y:62},{pos:"DF",zone:"FB",x:33,y:85},
+        {pos:"MF",zone:"WM",x:55,y:14},{pos:"MF",zone:"CM",x:49,y:38},{pos:"MF",zone:"CM",x:49,y:62},{pos:"MF",zone:"WM",x:55,y:86},
+        {pos:"FW",zone:"ST",x:74,y:50}
+      ],
+      "3-4-2": [
+        {pos:"GK",zone:"GK",x:10,y:50},
+        {pos:"DF",zone:"CB",x:31,y:24},{pos:"DF",zone:"CB",x:28,y:50},{pos:"DF",zone:"CB",x:31,y:76},
+        {pos:"MF",zone:"FB",x:54,y:12},{pos:"MF",zone:"CM",x:48,y:38},{pos:"MF",zone:"CM",x:48,y:62},{pos:"MF",zone:"FB",x:54,y:88},
+        {pos:"FW",zone:"ST",x:72,y:36},{pos:"FW",zone:"ST",x:72,y:64}
+      ]
+    };
+
+    const DEF_FORMATIONS = {
+      "4-4-2": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:22,y:18},{pos:"DF",zone:"CB",x:20,y:39},{pos:"DF",zone:"CB",x:20,y:61},{pos:"DF",zone:"FB",x:22,y:82},
+        {pos:"MF",zone:"WM",x:36,y:18},{pos:"MF",zone:"CM",x:35,y:39},{pos:"MF",zone:"CM",x:35,y:61},{pos:"MF",zone:"WM",x:36,y:82},
+        {pos:"FW",zone:"ST",x:48,y:38},{pos:"FW",zone:"ST",x:48,y:62}
+      ],
+      "4-5-1": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:21,y:18},{pos:"DF",zone:"CB",x:19,y:39},{pos:"DF",zone:"CB",x:19,y:61},{pos:"DF",zone:"FB",x:21,y:82},
+        {pos:"MF",zone:"WM",x:35,y:14},{pos:"MF",zone:"CM",x:34,y:32},{pos:"MF",zone:"DM",x:33,y:50},{pos:"MF",zone:"CM",x:34,y:68},{pos:"MF",zone:"WM",x:35,y:86},
+        {pos:"FW",zone:"ST",x:48,y:50}
+      ],
+      "5-4-1": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:21,y:12},{pos:"DF",zone:"CB",x:19,y:31},{pos:"DF",zone:"CB",x:18,y:50},{pos:"DF",zone:"CB",x:19,y:69},{pos:"DF",zone:"FB",x:21,y:88},
+        {pos:"MF",zone:"WM",x:34,y:20},{pos:"MF",zone:"CM",x:33,y:40},{pos:"MF",zone:"CM",x:33,y:60},{pos:"MF",zone:"WM",x:34,y:80},
+        {pos:"FW",zone:"ST",x:46,y:50}
+      ],
+      "4-3-3": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:22,y:17},{pos:"DF",zone:"CB",x:20,y:39},{pos:"DF",zone:"CB",x:20,y:61},{pos:"DF",zone:"FB",x:22,y:83},
+        {pos:"MF",zone:"DM",x:34,y:50},{pos:"MF",zone:"CM",x:36,y:30},{pos:"MF",zone:"CM",x:36,y:70},
+        {pos:"FW",zone:"W",x:47,y:20},{pos:"FW",zone:"ST",x:49,y:50},{pos:"FW",zone:"W",x:47,y:80}
+      ],
+      "4-2-3-1": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:22,y:17},{pos:"DF",zone:"CB",x:20,y:39},{pos:"DF",zone:"CB",x:20,y:61},{pos:"DF",zone:"FB",x:22,y:83},
+        {pos:"MF",zone:"DM",x:32,y:39},{pos:"MF",zone:"DM",x:32,y:61},
+        {pos:"MF",zone:"W",x:41,y:20},{pos:"MF",zone:"AM",x:42,y:50},{pos:"MF",zone:"W",x:41,y:80},
+        {pos:"FW",zone:"ST",x:49,y:50}
+      ],
+      "4-4-1": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:21,y:18},{pos:"DF",zone:"CB",x:19,y:39},{pos:"DF",zone:"CB",x:19,y:61},{pos:"DF",zone:"FB",x:21,y:82},
+        {pos:"MF",zone:"WM",x:35,y:18},{pos:"MF",zone:"CM",x:34,y:39},{pos:"MF",zone:"CM",x:34,y:61},{pos:"MF",zone:"WM",x:35,y:82},
+        {pos:"FW",zone:"ST",x:48,y:50}
+      ],
+      "5-3-1": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:21,y:12},{pos:"DF",zone:"CB",x:19,y:31},{pos:"DF",zone:"CB",x:18,y:50},{pos:"DF",zone:"CB",x:19,y:69},{pos:"DF",zone:"FB",x:21,y:88},
+        {pos:"MF",zone:"CM",x:34,y:28},{pos:"MF",zone:"DM",x:33,y:50},{pos:"MF",zone:"CM",x:34,y:72},
+        {pos:"FW",zone:"ST",x:46,y:50}
+      ],
+      "4-3-2": [
+        {pos:"GK",zone:"GK",x:6,y:50},
+        {pos:"DF",zone:"FB",x:22,y:18},{pos:"DF",zone:"CB",x:20,y:39},{pos:"DF",zone:"CB",x:20,y:61},{pos:"DF",zone:"FB",x:22,y:82},
+        {pos:"MF",zone:"CM",x:35,y:28},{pos:"MF",zone:"DM",x:34,y:50},{pos:"MF",zone:"CM",x:35,y:72},
+        {pos:"FW",zone:"ST",x:47,y:38},{pos:"FW",zone:"ST",x:47,y:62}
       ]
     };
 
@@ -491,6 +620,7 @@
     let db = {};
     let state = {
       phase: 'home_att',
+      showShadows: false,
       home: { starters: [], bench: [] },
       away: { starters: [], bench: [] },
       ball: { x: 48, y: 50 },
@@ -505,12 +635,46 @@
 
     const pitch = document.getElementById('pitch');
     const ballEl = document.getElementById('ball');
+    const shadowSvg = document.getElementById('shadowSvg');
     const drawSvg = document.getElementById('drawSvg');
     const statusMsg = document.getElementById('statusMsg');
     const memoEl = document.getElementById('tacticMemo');
     const diagTargetEl = document.getElementById('diagTarget');
 
     const activeStarters = (side) => state[side].starters.filter(p => !p.redCard);
+
+    function detectZoneFromCoords(side, x, y, pos) {
+      const nx = side === 'home' ? x : 100 - x;
+      const att = isAttacking(side);
+      if (pos === 'GK' && nx < 18) return 'GK';
+      if (nx < 13) return 'GK';
+
+      const isWide = y < 23 || y > 77;
+      if (att) {
+        if (nx < 38) return isWide ? 'FB' : 'CB';
+        if (nx < 50) return isWide ? 'WM' : 'DM';
+        if (nx < 61) return isWide ? 'WM' : 'CM';
+        if (nx < 71) return isWide ? 'W' : 'AM';
+        return isWide ? 'W' : 'ST';
+      } else {
+        if (nx < 26) return isWide ? 'FB' : 'CB';
+        if (nx < 34) return isWide ? 'WM' : 'DM';
+        if (nx < 40) return isWide ? 'WM' : 'CM';
+        if (nx < 46) return isWide ? 'W' : 'AM';
+        return isWide ? 'W' : 'ST';
+      }
+    }
+
+    function validatePlayerRole(p) {
+      const allowed = FM_ROLES[p.zone] || [];
+      const found = allowed.find(r => r.code === p.role);
+      if (!found) {
+        p.role = '';
+        p.duty = '';
+      } else if (!found.duties.includes(p.duty)) {
+        p.duty = found.duties[0];
+      }
+    }
 
     async function init() {
       try {
@@ -588,9 +752,8 @@
           result[item.idx] = slot;
         }
       });
-      // 만약 인원이 슬롯보다 많으면 마지막 슬롯 근처에 배치
       pool.forEach(item => {
-        result[item.idx] = slots[slots.length - 1] || { pos: "MF", x: 50, y: 50 };
+        result[item.idx] = slots[slots.length - 1] || { pos: "MF", zone: "CM", x: 50, y: 50 };
       });
       return result;
     }
@@ -599,7 +762,7 @@
       stopPlayback();
       const league = document.getElementById(side + 'League').value;
       const team = document.getElementById(side + 'Team').value;
-      const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p, redCard: false }));
+      const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p, redCard: false, role: '', duty: '', zone: 'CM' }));
       state[side].starters = rawPlayers.slice(0, 11);
       state[side].bench = rawPlayers.slice(11);
       if (state.selected?.side === side) state.selected = null;
@@ -626,8 +789,10 @@
 
         p.attX = side === 'home' ? aSlot.x : 100 - aSlot.x;
         p.attY = side === 'home' ? aSlot.y : 100 - aSlot.y;
+        p.attZone = aSlot.zone || 'CM';
         p.defX = side === 'home' ? dSlot.x : 100 - dSlot.x;
         p.defY = side === 'home' ? dSlot.y : 100 - dSlot.y;
+        p.defZone = dRaw.zone || 'CM';
       });
 
       syncActiveCoords(animate);
@@ -639,6 +804,9 @@
         activeStarters(side).forEach(p => {
           p.x = att ? p.attX : p.defX;
           p.y = att ? p.attY : p.defY;
+          p.zone = att ? (p.attZone || detectZoneFromCoords(side, p.x, p.y, p.pos))
+                       : (p.defZone || detectZoneFromCoords(side, p.x, p.y, p.pos));
+          validatePlayerRole(p);
         });
       });
 
@@ -671,6 +839,9 @@
       setTimeout(() => {
         pitch.querySelectorAll('.player').forEach(el => el.classList.remove('morphing'));
         ballEl.classList.remove('morphing');
+        renderPlayers();
+        renderCoverShadows();
+        renderInspector();
         renderDiagnosis();
       }, 460);
     }
@@ -687,9 +858,68 @@
     document.getElementById('btnPhaseHomeAtt').onclick = () => setPhase('home_att');
     document.getElementById('btnPhaseAwayAtt').onclick = () => setPhase('away_att');
 
-    /* =========================
-       5-1: 퇴장 처리 & 복구 로직
-       ========================= */
+    /* 커버 섀도우 렌더링 */
+    function renderCoverShadows() {
+      if (!state.showShadows) {
+        shadowSvg.innerHTML = '';
+        return;
+      }
+      const defSide = state.phase === 'home_att' ? 'away' : 'home';
+      const defenders = activeStarters(defSide).filter(p => p.pos !== 'GK');
+      const bx = (state.ball.x / 100) * 1050;
+      const by = (state.ball.y / 100) * 680;
+      const fill = defSide === 'away' ? 'rgba(244, 63, 94, 0.24)' : 'rgba(56, 189, 248, 0.24)';
+      const stroke = defSide === 'away' ? 'rgba(251, 113, 133, 0.45)' : 'rgba(125, 211, 252, 0.45)';
+
+      const cones = defenders.map(p => {
+        const px = (p.x / 100) * 1050;
+        const py = (p.y / 100) * 680;
+        const dx = px - bx;
+        const dy = py - by;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 1) return '';
+
+        const angle = Math.atan2(dy, dx);
+        const coneLen = 155;
+        const halfSpread = (17 * Math.PI) / 180;
+        const x1 = px + Math.cos(angle - halfSpread) * coneLen;
+        const y1 = py + Math.sin(angle - halfSpread) * coneLen;
+        const x2 = px + Math.cos(angle + halfSpread) * coneLen;
+        const y2 = py + Math.sin(angle + halfSpread) * coneLen;
+
+        return `<path d="M ${px} ${py} L ${x1} ${y1} A ${coneLen} ${coneLen} 0 0 1 ${x2} ${y2} Z"
+          fill="${fill}" stroke="${stroke}" stroke-width="1.2" />`;
+      }).join('');
+
+      shadowSvg.innerHTML = cones;
+    }
+
+    /* FM 역할 및 임무 변경 */
+    window.setPlayerRole = function(side, idx, roleCode) {
+      const p = state[side].starters[idx];
+      if (!p) return;
+      p.role = roleCode;
+      if (!roleCode) {
+        p.duty = '';
+      } else {
+        const roleObj = (FM_ROLES[p.zone] || []).find(r => r.code === roleCode);
+        if (roleObj && !roleObj.duties.includes(p.duty)) {
+          p.duty = roleObj.duties[0];
+        }
+      }
+      renderPlayers();
+      renderInspector();
+    };
+
+    window.setPlayerDuty = function(side, idx, duty) {
+      const p = state[side].starters[idx];
+      if (!p) return;
+      p.duty = duty;
+      renderPlayers();
+      renderInspector();
+    };
+
+    /* 퇴장 처리 & 복구 */
     window.toggleRedCard = function(side, idx, isRed) {
       stopPlayback();
       const p = state[side].starters[idx];
@@ -726,6 +956,7 @@
 
     function renderAll() {
       renderCountBadges();
+      renderCoverShadows();
       renderPlayers();
       renderBall();
       renderTeamStats();
@@ -752,7 +983,14 @@
           el.dataset.idx = idx;
           el.style.left = p.x + '%';
           el.style.top = p.y + '%';
-          el.innerHTML = `${p.number}<span class="player-label">${p.name.split(' ').slice(-1)[0]}</span>`;
+
+          let roleHtml = '';
+          if (p.role) {
+            const dShort = p.duty ? `(${DUTY_SHORT[p.duty] || p.duty[0]})` : '';
+            const dCls = `duty-${getDutyGroup(p.duty)}`;
+            roleHtml = `<span class="role-badge ${dCls}">${p.role}${dShort}</span>`;
+          }
+          el.innerHTML = `${roleHtml}${p.number}<span class="player-label">${p.name.split(' ').slice(-1)[0]}</span>`;
 
           el.addEventListener('pointerdown', (e) => {
             if (state.tool !== 'move' || state.isPlaying) return;
@@ -765,10 +1003,13 @@
               if (Math.hypot(me.clientX - startX, me.clientY - startY) > 4) moved = true;
               p.x = Math.max(3, Math.min(97, ((me.clientX - rect.left) / rect.width) * 100));
               p.y = Math.max(4, Math.min(96, ((me.clientY - rect.top) / rect.height) * 100));
-              if (isAttacking(side)) { p.attX = p.x; p.attY = p.y; }
-              else { p.defX = p.x; p.defY = p.y; }
+              const newZone = detectZoneFromCoords(side, p.x, p.y, p.pos);
+              p.zone = newZone;
+              if (isAttacking(side)) { p.attX = p.x; p.attY = p.y; p.attZone = newZone; }
+              else { p.defX = p.x; p.defY = p.y; p.defZone = newZone; }
               el.style.left = p.x + '%';
               el.style.top = p.y + '%';
+              if (state.showShadows) renderCoverShadows();
             };
             const onUp = () => {
               window.removeEventListener('pointermove', onMove);
@@ -777,6 +1018,9 @@
                 state.selected = { side, index: idx };
                 renderAll();
               } else {
+                validatePlayerRole(p);
+                renderPlayers();
+                renderInspector();
                 renderDiagnosis();
               }
             };
@@ -825,7 +1069,6 @@
       return `수비 ${defF}(${blk})${cntTag}`;
     }
 
-    /* 전술 자동 진단 엔진 (수적 열세·우위 반영) */
     function getLaneIndex(y) {
       if (y < 18) return 0;
       if (y < 36) return 1;
@@ -857,7 +1100,6 @@
       const best = [...diffs].sort((a, b) => b.diff - a.diff)[0];
       const worst = [...diffs].sort((a, b) => a.diff - b.diff)[0];
 
-      // 수적 불균형 진단 카드
       let numHtml = '';
       if (myStarters.length < oppStarters.length) {
         const myBlk = document.getElementById(mySide + 'Block').value;
@@ -888,7 +1130,7 @@
           planText = `<b>${myName}</b> 공격 국면입니다. ${best.label}(<b>${best.diff >= 0 ? '+' : ''}${best.diff}</b>) 강점을 살려 5레인에 고르게 선수를 배치하세요.`;
         }
       } else {
-        planText = `<b>${myName}</b> 수비 국면(${myLabel})입니다. 상대 빌드업(${oppName})이 <b>${diffs[0].diff < 0 ? '+' + Math.abs(diffs[0].diff) + ' 우위' : '비등'}</b>이므로 중앙 패스 길목을 먼저 차단하세요.`;
+        planText = `<b>${myName}</b> 수비 국면(${myLabel})입니다. 상대 빌드업(${oppName})이 <b>${diffs[0].diff < 0 ? '+' + Math.abs(diffs[0].diff) + ' 우위' : '비등'}</b>이므로 커버 섀도우로 중앙 패스 길목을 먼저 차단하세요.`;
       }
 
       const oppLaneCounts = [0, 0, 0, 0, 0];
@@ -946,7 +1188,6 @@
       const sentOffArea = document.getElementById('sentOffArea');
       const benchList = document.getElementById('benchList');
 
-      // 퇴장 명단(클릭 시 복귀)
       const sentOffChips = [];
       ['home', 'away'].forEach(side => {
         state[side].starters.forEach((p, idx) => {
@@ -961,14 +1202,33 @@
         : '';
 
       if (!state.selected) {
-        info.innerHTML = '피치 위 선수를 클릭하면 능력치 확인, 퇴장 처리 및 벤치 교체가 가능합니다.';
+        info.innerHTML = '피치 위 선수를 클릭하면 현재 자리에서 가능한 FM 역할과 임무를 설정할 수 있습니다.';
         benchList.innerHTML = '';
         return;
       }
       const { side, index } = state.selected;
       const p = state[side].starters[index];
+      const zone = p.zone || detectZoneFromCoords(side, p.x, p.y, p.pos);
+      const allowedRoles = FM_ROLES[zone] || [];
+      const selectedRoleObj = allowedRoles.find(r => r.code === p.role);
+
+      const roleOptsHtml = `<option value="">역할 없음 (기본)</option>` + allowedRoles.map(r =>
+        `<option value="${r.code}" ${p.role === r.code ? 'selected' : ''}>${r.code} · ${r.name}</option>`
+      ).join('');
+
+      let dutyHtml = '';
+      let descHtml = '';
+      if (selectedRoleObj) {
+        dutyHtml = `<div class="duty-group">` + selectedRoleObj.duties.map(d => {
+          const activeCls = p.duty === d ? `active-${getDutyGroup(d)}` : '';
+          return `<button class="duty-btn ${activeCls}" onclick="setPlayerDuty('${side}', ${index}, '${d}')">${d}</button>`;
+        }).join('') + `</div>`;
+        descHtml = `<div class="role-desc"><b>${selectedRoleObj.name} (${p.duty})</b><br/>${selectedRoleObj.desc}</div>`;
+      }
+
       info.innerHTML = `
-        <div style="color:#fff; font-weight:700; margin-bottom:6px;">
+        <div class="zone-pill">📍 현재 자리: ${ZONE_LABELS[zone] || zone}</div>
+        <div style="color:#fff; font-weight:700; margin-bottom:5px;">
           [${p.pos}] #${p.number} ${p.name}
         </div>
         <div style="display:flex; gap:10px; font-size:12px;">
@@ -977,6 +1237,12 @@
           <span>FIN <b>${p.fin}</b></span>
           <span style="color:var(--muted);">${p.minutes}분</span>
         </div>
+        <div class="role-row">
+          <label>🏷️ FM 역할</label>
+          <select onchange="setPlayerRole('${side}', ${index}, this.value)">${roleOptsHtml}</select>
+        </div>
+        ${dutyHtml}
+        ${descHtml}
         <button class="redcard-btn" onclick="toggleRedCard('${side}', ${index}, true)">
           🟥 이 선수 퇴장 처리 (수적 열세 테스트)
         </button>
@@ -998,6 +1264,11 @@
       state[side].starters[starterIdx] = {
         ...inP,
         redCard: false,
+        zone: outP.zone,
+        attZone: outP.attZone,
+        defZone: outP.defZone,
+        role: outP.role || '',
+        duty: outP.duty || '',
         x: outP.x, y: outP.y,
         attX: outP.attX, attY: outP.attY,
         defX: outP.defX, defY: outP.defY
@@ -1015,6 +1286,7 @@
         state.ball.x = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100));
         state.ball.y = Math.max(3, Math.min(97, ((me.clientY - rect.top) / rect.height) * 100));
         renderBall();
+        if (state.showShadows) renderCoverShadows();
       };
       const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
       window.addEventListener('pointermove', onMove);
@@ -1056,8 +1328,8 @@
     function captureSnapshot() {
       return {
         phase: state.phase,
-        homePos: state.home.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard })),
-        awayPos: state.away.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard })),
+        homePos: state.home.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard, zone: p.zone, role: p.role, duty: p.duty })),
+        awayPos: state.away.starters.map(p => ({ x: p.x, y: p.y, redCard: !!p.redCard, zone: p.zone, role: p.role, duty: p.duty })),
         ball: { x: state.ball.x, y: state.ball.y },
         drawings: state.drawings.map(d => ({ ...d })),
         memo: memoEl.value
@@ -1073,19 +1345,17 @@
         document.getElementById('btnPhaseHomeAtt').className = `phase-btn ${kf.phase === 'home_att' ? 'home-active' : ''}`;
         document.getElementById('btnPhaseAwayAtt').className = `phase-btn ${kf.phase === 'away_att' ? 'away-active' : ''}`;
       }
-      kf.homePos.forEach((pos, i) => {
-        if (state.home.starters[i]) {
-          state.home.starters[i].x = pos.x;
-          state.home.starters[i].y = pos.y;
-          state.home.starters[i].redCard = !!pos.redCard;
-        }
-      });
-      kf.awayPos.forEach((pos, i) => {
-        if (state.away.starters[i]) {
-          state.away.starters[i].x = pos.x;
-          state.away.starters[i].y = pos.y;
-          state.away.starters[i].redCard = !!pos.redCard;
-        }
+      ['home', 'away'].forEach(side => {
+        const arr = side === 'home' ? kf.homePos : kf.awayPos;
+        arr.forEach((pos, i) => {
+          const p = state[side].starters[i];
+          if (p) {
+            p.x = pos.x; p.y = pos.y; p.redCard = !!pos.redCard;
+            if (pos.zone) p.zone = pos.zone;
+            if (pos.role !== undefined) p.role = pos.role;
+            if (pos.duty !== undefined) p.duty = pos.duty;
+          }
+        });
       });
       state.ball = { ...kf.ball };
       state.drawings = kf.drawings.map(d => ({ ...d }));
@@ -1192,13 +1462,18 @@
           pitch.querySelectorAll(`.player.${side}`).forEach(el => {
             const idx = Number(el.dataset.idx);
             if (!fromArr[idx] || !toArr[idx]) return;
-            el.style.left = (fromArr[idx].x + (toArr[idx].x - fromArr[idx].x) * t) + '%';
-            el.style.top = (fromArr[idx].y + (toArr[idx].y - fromArr[idx].y) * t) + '%';
+            const x = fromArr[idx].x + (toArr[idx].x - fromArr[idx].x) * t;
+            const y = fromArr[idx].y + (toArr[idx].y - fromArr[idx].y) * t;
+            el.style.left = x + '%';
+            el.style.top = y + '%';
+            if (state[side].starters[idx]) { state[side].starters[idx].x = x; state[side].starters[idx].y = y; }
           });
         });
 
-        ballEl.style.left = (from.ball.x + (to.ball.x - from.ball.x) * t) + '%';
-        ballEl.style.top = (from.ball.y + (to.ball.y - from.ball.y) * t) + '%';
+        state.ball.x = from.ball.x + (to.ball.x - from.ball.x) * t;
+        state.ball.y = from.ball.y + (to.ball.y - from.ball.y) * t;
+        renderBall();
+        if (state.showShadows) renderCoverShadows();
         state.animFrameId = requestAnimationFrame(step);
       };
       state.animFrameId = requestAnimationFrame(step);
@@ -1210,9 +1485,10 @@
       const hTeam = document.getElementById('homeTeam').value || 'Home';
       const aTeam = document.getElementById('awayTeam').value || 'Away';
       const payload = {
-        version: '2.1',
+        version: '2.3',
         savedAt: new Date().toISOString(),
         phase: state.phase,
+        showShadows: state.showShadows,
         meta: {
           homeLeague: document.getElementById('homeLeague').value,
           homeTeam: hTeam,
@@ -1269,6 +1545,8 @@
           });
 
           state.phase = data.phase || 'home_att';
+          state.showShadows = !!data.showShadows;
+          document.getElementById('btnShadows').classList.toggle('active', state.showShadows);
           document.getElementById('btnPhaseHomeAtt').className = `phase-btn ${state.phase === 'home_att' ? 'home-active' : ''}`;
           document.getElementById('btnPhaseAwayAtt').className = `phase-btn ${state.phase === 'away_att' ? 'away-active' : ''}`;
           state.home = data.home;
@@ -1290,7 +1568,7 @@
       reader.readAsText(file, 'utf-8');
     });
 
-    /* 고해상도 PNG 내보내기 */
+    /* 고해상도 PNG 내보내기 (커버 섀도우 & FM 역할+임무 배지 포함) */
     document.getElementById('btnExportPng').onclick = () => {
       stopPlayback();
       const W = 1680, HEADER_H = 72, PITCH_H = 1088, H = HEADER_H + PITCH_H;
@@ -1363,6 +1641,33 @@
       ctx.strokeRect(885 * sx, HEADER_H + 138 * sy, 165 * sx, 404 * sy);
       ctx.strokeRect(995 * sx, HEADER_H + 248 * sy, 55 * sx, 184 * sy);
 
+      if (state.showShadows) {
+        const defSide = state.phase === 'home_att' ? 'away' : 'home';
+        const bx = (state.ball.x / 100) * W;
+        const by = HEADER_H + (state.ball.y / 100) * PITCH_H;
+        const fill = defSide === 'away' ? 'rgba(244, 63, 94, 0.24)' : 'rgba(56, 189, 248, 0.24)';
+        const stroke = defSide === 'away' ? 'rgba(251, 113, 133, 0.45)' : 'rgba(125, 211, 252, 0.45)';
+
+        activeStarters(defSide).filter(p => p.pos !== 'GK').forEach(p => {
+          const px = (p.x / 100) * W;
+          const py = HEADER_H + (p.y / 100) * PITCH_H;
+          const angle = Math.atan2(py - by, px - bx);
+          const coneLen = 155 * sx;
+          const halfSpread = (17 * Math.PI) / 180;
+          ctx.save();
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.arc(px, py, coneLen, angle - halfSpread, angle + halfSpread);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
       state.drawings.forEach(d => {
         const x1 = (d.x1 / 100) * W, y1 = HEADER_H + (d.y1 / 100) * PITCH_H;
         const x2 = (d.x2 / 100) * W, y2 = HEADER_H + (d.y2 / 100) * PITCH_H;
@@ -1391,6 +1696,9 @@
         ctx.restore();
       });
 
+      const dutyBgMap = { def: '#38bdf8', sup: '#facc15', att: '#fb7185' };
+      const dutyTxtMap = { def: '#082f49', sup: '#0f172a', att: '#ffffff' };
+
       ['home', 'away'].forEach(side => {
         activeStarters(side).forEach(p => {
           const px = (p.x / 100) * W;
@@ -1414,6 +1722,18 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(String(p.number), px, py);
+
+          if (p.role) {
+            const dGroup = getDutyGroup(p.duty);
+            const dShort = p.duty ? `(${DUTY_SHORT[p.duty] || p.duty[0]})` : '';
+            const tag = `${p.role}${dShort}`;
+            ctx.font = 'bold 15px Pretendard, sans-serif';
+            const rw = ctx.measureText(tag).width + 14;
+            ctx.fillStyle = dutyBgMap[dGroup];
+            ctx.fillRect(px - rw / 2, py - r - 27, rw, 21);
+            ctx.fillStyle = dutyTxtMap[dGroup];
+            ctx.fillText(tag, px, py - r - 16);
+          }
 
           const label = p.name.split(' ').slice(-1)[0];
           ctx.font = 'bold 18px Pretendard, sans-serif';
@@ -1464,6 +1784,11 @@
     document.getElementById('btnLanes').onclick = (e) => {
       document.getElementById('lanes').classList.toggle('hidden');
       e.target.classList.toggle('active');
+    };
+    document.getElementById('btnShadows').onclick = (e) => {
+      state.showShadows = !state.showShadows;
+      e.target.classList.toggle('active', state.showShadows);
+      renderCoverShadows();
     };
     document.getElementById('btnResetPos').onclick = () => {
       applyDualFormations('home', true);
