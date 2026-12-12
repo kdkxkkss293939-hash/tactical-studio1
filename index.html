@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tactical Studio — 5대 리그 전술 보드</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --home: #38bdf8;
+      --away: #f43f5e;
+      --accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* 상단 바 */
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 16px; color: var(--accent); letter-spacing: -0.3px; }
+    .team-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .team-group { display: flex; align-items: center; gap: 6px; background: #0f172a; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot.home { background: var(--home); }
+    .dot.away { background: var(--away); }
+    select, button {
+      background: #1e293b; color: var(--text); border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    button:hover { border-color: var(--home); }
+    button.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
+
+    /* 메인 레이아웃 */
+    main { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+    .board-area { display: flex; flex-direction: column; padding: 14px; gap: 10px; min-height: 0; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .status-msg { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+    /* 축구장 */
+    .pitch-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .pitch {
+      position: relative; width: 100%; max-width: 880px; aspect-ratio: 105 / 68;
+      background: repeating-linear-gradient(90deg, #166534 0 10%, #15803d 10% 20%);
+      border: 2px solid rgba(255,255,255,0.85); border-radius: 8px; overflow: hidden;
+      user-select: none; touch-action: none; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    /* 경기장 라인 */
+    .pitch-svg, .draw-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .lanes { position: absolute; inset: 0; display: grid; grid-template-rows: 18% 18% 28% 18% 18%; pointer-events: none; }
+    .lanes.hidden { display: none; }
+    .lanes div { border-bottom: 1px dashed rgba(255,255,255,0.28); }
+    .lanes div:nth-child(2), .lanes div:nth-child(4) { background: rgba(250, 204, 21, 0.08); }
+
+    /* 선수 & 공 토큰 */
+    .player {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; cursor: grab; z-index: 5;
+      border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      transition: box-shadow 0.15s;
+    }
+    .player.home { background: #0284c7; color: #fff; }
+    .player.away { background: #e11d48; color: #fff; }
+    .player.selected { box-shadow: 0 0 0 4px #facc15; z-index: 10; }
+    .player-label {
+      position: absolute; top: 36px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.82); color: #fff; font-size: 10px; font-weight: 600;
+      padding: 1px 5px; border-radius: 4px; white-space: nowrap; pointer-events: none;
+    }
+    .ball {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 18px; height: 18px; border-radius: 50%; z-index: 8; cursor: grab;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 65%, #334155);
+      border: 1.5px solid #0f172a; box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+    }
+
+    /* 우측 인스펙터 패널 */
+    aside {
+      background: var(--panel); border-left: 1px solid var(--border);
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .card h3 { font-size: 13px; margin-bottom: 10px; color: #e2e8f0; display: flex; justify-content: space-between; }
+    .stat-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+    .stat-row span.lbl { width: 52px; color: var(--muted); }
+    .bar-bg { flex: 1; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.25s; }
+    .bar-fill.home { background: var(--home); }
+    .bar-fill.away { background: var(--away); }
+
+    .bench-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+    .bench-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; background: #1e293b; border-radius: 6px; font-size: 12px;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .bench-item:hover { border-color: #facc15; }
+    .pos-tag { font-size: 10px; padding: 2px 5px; border-radius: 4px; background: #334155; font-weight: 700; margin-right: 6px; }
+    textarea {
+      width: 100%; height: 76px; background: #1e293b; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 12px; resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚽ Tactical Studio</div>
+    <div class="team-controls">
+      <div class="team-group">
+        <span class="dot home"></span><strong>홈</strong>
+        <select id="homeLeague"></select>
+        <select id="homeTeam"></select>
+        <select id="homeForm">
+          <option value="4-3-3">4-3-3</option>
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="3-4-2-1">3-4-2-1</option>
+          <option value="4-4-2">4-4-2</option>
+        </select>
+      </div>
+      <div class="team-group">
+        <span class="dot away"></span><strong>원정</strong>
+        <select id="awayLeague"></select>
+        <select id="awayTeam"></select>
+        <select id="awayForm">
+          <option value="4-2-3-1">4-2-3-1</option>
+          <option value="4-3-3">4-3-3</option>
+          <option value="3-4-2-1">3-4-2-1</option>
+          <option value="4-4-2">4-4-2</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="board-area">
+      <div class="toolbar">
+        <button id="toolMove" class="active">✋ 이동</button>
+        <button id="toolPass">➡ 패스</button>
+        <button id="toolRun">⇢ 침투</button>
+        <button id="btnClearDraw">🧹 선 지우기</button>
+        <button id="btnLanes" class="active">📐 5레인 가이드</button>
+        <button id="btnResetPos">↺ 포메이션 정렬</button>
+        <span class="status-msg" id="statusMsg">데이터 불러오는 중...</span>
+      </div>
+
+      <div class="pitch-wrap">
+        <div class="pitch" id="pitch">
+          <svg class="pitch-svg" viewBox="0 0 1050 680" preserveAspectRatio="none">
+            <line x1="525" y1="0" x2="525" y2="680" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+            <circle cx="525" cy="340" r="91.5" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+            <circle cx="525" cy="340" r="5" fill="#fff"/>
+            <rect x="0" y="138" width="165" height="404" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+            <rect x="0" y="248" width="55" height="184" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+            <rect x="885" y="138" width="165" height="404" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+            <rect x="995" y="248" width="55" height="184" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+          </svg>
+          <div class="lanes" id="lanes"><div></div><div></div><div></div><div></div><div></div></div>
+          <svg class="draw-svg" id="drawSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <defs>
+              <marker id="arrowSolid" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#facc15" />
+              </marker>
+              <marker id="arrowDash" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8" />
+              </marker>
+            </defs>
+          </svg>
+          <div class="ball" id="ball" style="left:50%; top:50%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h3>📊 팀 조직력 비교 <span style="font-size:11px; color:var(--muted);">선발 11인 평균</span></h3>
+        <div id="teamStats"></div>
+      </div>
+
+      <div class="card">
+        <h3>👤 선택 선수 & 벤치 교체</h3>
+        <div id="selectedInfo" style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          피치 위 선수를 클릭하면 능력치 확인 및 벤치 교체가 가능합니다.
+        </div>
+        <div class="bench-list" id="benchList"></div>
+      </div>
+
+      <div class="card">
+        <h3>💡 전술 메모 ("왜?")</h3>
+        <textarea id="tacticMemo" placeholder="예: 상대가 미들 블록을 좁게 서므로, 센터백이 전진해 하프스페이스로 패스 각도를 연다."></textarea>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const FORMATIONS = {
+      "4-3-3": [
+        {pos:"GK",x:6,y:50}, {pos:"DF",x:20,y:15},{pos:"DF",x:18,y:38},{pos:"DF",x:18,y:62},{pos:"DF",x:20,y:85},
+        {pos:"MF",x:32,y:50},{pos:"MF",x:36,y:28},{pos:"MF",x:36,y:72},
+        {pos:"FW",x:44,y:16},{pos:"FW",x:46,y:50},{pos:"FW",x:44,y:84}
+      ],
+      "4-2-3-1": [
+        {pos:"GK",x:6,y:50}, {pos:"DF",x:20,y:15},{pos:"DF",x:18,y:38},{pos:"DF",x:18,y:62},{pos:"DF",x:20,y:85},
+        {pos:"MF",x:30,y:38},{pos:"MF",x:30,y:62},{pos:"MF",x:39,y:18},{pos:"MF",x:39,y:50},{pos:"MF",x:39,y:82},
+        {pos:"FW",x:46,y:50}
+      ],
+      "3-4-2-1": [
+        {pos:"GK",x:6,y:50}, {pos:"DF",x:18,y:24},{pos:"DF",x:16,y:50},{pos:"DF",x:18,y:76},
+        {pos:"MF",x:30,y:12},{pos:"MF",x:29,y:38},{pos:"MF",x:29,y:62},{pos:"MF",x:30,y:88},
+        {pos:"FW",x:40,y:32},{pos:"FW",x:40,y:68},{pos:"FW",x:46,y:50}
+      ],
+      "4-4-2": [
+        {pos:"GK",x:6,y:50}, {pos:"DF",x:20,y:15},{pos:"DF",x:18,y:38},{pos:"DF",x:18,y:62},{pos:"DF",x:20,y:85},
+        {pos:"MF",x:33,y:15},{pos:"MF",x:32,y:39},{pos:"MF",x:32,y:61},{pos:"MF",x:33,y:85},
+        {pos:"FW",x:45,y:38},{pos:"FW",x:45,y:62}
+      ]
+    };
+
+    let db = {};
+    let state = {
+      home: { starters: [], bench: [] },
+      away: { starters: [], bench: [] },
+      selected: null, // { side: 'home'|'away', index: 0..10 }
+      tool: 'move',
+      drawings: []
+    };
+
+    const pitch = document.getElementById('pitch');
+    const drawSvg = document.getElementById('drawSvg');
+    const statusMsg = document.getElementById('statusMsg');
+
+    async function init() {
+      try {
+        const res = await fetch('./data/processed/5leagues_players.json');
+        if (!res.ok) throw new Error('JSON 파일을 찾을 수 없습니다.');
+        db = await res.json();
+        const leagues = Object.keys(db);
+        const totalTeams = leagues.reduce((sum, l) => sum + Object.keys(db[l]).length, 0);
+        statusMsg.textContent = `DB 연결됨: ${leagues.length}개 리그 · ${totalTeams}개 팀`;
+        setupSelectors(leagues);
+      } catch (err) {
+        statusMsg.textContent = '⚠ 로컬 서버(python -m http.server)로 실행해 주세요.';
+        console.error(err);
+      }
+    }
+
+    function setupSelectors(leagues) {
+      ['home', 'away'].forEach((side, sIdx) => {
+        const lSel = document.getElementById(side + 'League');
+        const tSel = document.getElementById(side + 'Team');
+        const fSel = document.getElementById(side + 'Form');
+
+        lSel.innerHTML = leagues.map(l => `<option value="${l}">${l}</option>`).join('');
+        lSel.value = leagues[0];
+
+        const populateTeams = () => {
+          const teams = Object.keys(db[lSel.value]);
+          tSel.innerHTML = teams.map(t => `<option value="${t}">${t}</option>`).join('');
+          tSel.value = teams[Math.min(sIdx, teams.length - 1)];
+          loadTeam(side);
+        };
+
+        lSel.addEventListener('change', populateTeams);
+        tSel.addEventListener('change', () => loadTeam(side));
+        fSel.addEventListener('change', () => applyFormation(side));
+        populateTeams();
+      });
+    }
+
+    function loadTeam(side) {
+      const league = document.getElementById(side + 'League').value;
+      const team = document.getElementById(side + 'Team').value;
+      const rawPlayers = (db[league]?.[team] || []).map(p => ({ ...p }));
+      state[side].starters = rawPlayers.slice(0, 11);
+      state[side].bench = rawPlayers.slice(11);
+      if (state.selected?.side === side) state.selected = null;
+      applyFormation(side);
+    }
+
+    function applyFormation(side) {
+      const formName = document.getElementById(side + 'Form').value;
+      const slots = FORMATIONS[formName];
+      const pool = [...state[side].starters];
+      const assigned = new Array(11).fill(null);
+
+      // 포지션 우선 매칭
+      slots.forEach((slot, idx) => {
+        const foundIdx = pool.findIndex(p => p.pos === slot.pos);
+        if (foundIdx !== -1) assigned[idx] = pool.splice(foundIdx, 1)[0];
+      });
+      // 남은 슬롯 채우기
+      slots.forEach((_, idx) => {
+        if (!assigned[idx] && pool.length) assigned[idx] = pool.shift();
+      });
+
+      state[side].starters = assigned.filter(Boolean).map((p, idx) => {
+        const slot = slots[idx];
+        return {
+          ...p,
+          x: side === 'home' ? slot.x : 100 - slot.x,
+          y: side === 'home' ? slot.y : 100 - slot.y
+        };
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      renderPlayers();
+      renderTeamStats();
+      renderInspector();
+      renderDrawings();
+    }
+
+    function renderPlayers() {
+      pitch.querySelectorAll('.player').forEach(el => el.remove());
+      ['home', 'away'].forEach(side => {
+        state[side].starters.forEach((p, idx) => {
+          const el = document.createElement('div');
+          const isSel = state.selected && state.selected.side === side && state.selected.index === idx;
+          el.className = `player ${side} ${isSel ? 'selected' : ''}`;
+          el.style.left = p.x + '%';
+          el.style.top = p.y + '%';
+          el.innerHTML = `${p.number}<span class="player-label">${p.name.split(' ').slice(-1)[0]}</span>`;
+
+          el.addEventListener('pointerdown', (e) => {
+            if (state.tool !== 'move') return;
+            e.stopPropagation();
+            const startX = e.clientX, startY = e.clientY;
+            let moved = false;
+            const rect = pitch.getBoundingClientRect();
+
+            const onMove = (me) => {
+              if (Math.hypot(me.clientX - startX, me.clientY - startY) > 4) moved = true;
+              p.x = Math.max(3, Math.min(97, ((me.clientX - rect.left) / rect.width) * 100));
+              p.y = Math.max(4, Math.min(96, ((me.clientY - rect.top) / rect.height) * 100));
+              el.style.left = p.x + '%';
+              el.style.top = p.y + '%';
+            };
+            const onUp = () => {
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              if (!moved) {
+                state.selected = { side, index: idx };
+                renderAll();
+              }
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+          });
+          pitch.appendChild(el);
+        });
+      });
+    }
+
+    function renderTeamStats() {
+      const avg = (arr, key) => arr.length ? Math.round(arr.reduce((s, p) => s + p[key], 0) / arr.length) : 0;
+      const metrics = [
+        { label: '빌드업', key: 'pas' },
+        { label: '수비력', key: 'def' },
+        { label: '결정력', key: 'fin' }
+      ];
+      const hName = document.getElementById('homeTeam').value || '홈';
+      const aName = document.getElementById('awayTeam').value || '원정';
+
+      document.getElementById('teamStats').innerHTML = metrics.map(m => {
+        const hv = avg(state.home.starters, m.key);
+        const av = avg(state.away.starters, m.key);
+        return `
+          <div class="stat-row">
+            <span class="lbl">${m.label}</span>
+            <strong style="color:var(--home); width:22px;">${hv}</strong>
+            <div class="bar-bg"><div class="bar-fill home" style="width:${hv}%"></div></div>
+            <div class="bar-bg"><div class="bar-fill away" style="width:${av}%"></div></div>
+            <strong style="color:var(--away); width:22px; text-align:right;">${av}</strong>
+          </div>`;
+      }).join('') + `<div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px;">
+        <span>🔵 ${hName}</span><span>🔴 ${aName}</span></div>`;
+    }
+
+    function renderInspector() {
+      const info = document.getElementById('selectedInfo');
+      const benchList = document.getElementById('benchList');
+      if (!state.selected) {
+        info.innerHTML = '피치 위 선수를 클릭하면 능력치 확인 및 벤치 교체가 가능합니다.';
+        benchList.innerHTML = '';
+        return;
+      }
+      const { side, index } = state.selected;
+      const p = state[side].starters[index];
+      info.innerHTML = `
+        <div style="color:#fff; font-weight:700; margin-bottom:6px;">
+          [${p.pos}] #${p.number} ${p.name}
+        </div>
+        <div style="display:flex; gap:10px; font-size:12px;">
+          <span>PAS <b>${p.pas}</b></span>
+          <span>DEF <b>${p.def}</b></span>
+          <span>FIN <b>${p.fin}</b></span>
+          <span style="color:var(--muted);">${p.minutes}분</span>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:#facc15;">▼ 아래 벤치 선수를 클릭하면 즉시 교체됩니다</div>
+      `;
+
+      benchList.innerHTML = state[side].bench.map((bp, bIdx) => `
+        <div class="bench-item" onclick="swapPlayer('${side}', ${index}, ${bIdx})">
+          <div><span class="pos-tag">${bp.pos}</span>#${bp.number} ${bp.name}</div>
+          <div style="color:var(--muted); font-size:11px;">P:${bp.pas} D:${bp.def} F:${bp.fin}</div>
+        </div>
+      `).join('') || '<div style="font-size:12px; color:var(--muted);">교체 가능한 벤치 선수가 없습니다.</div>';
+    }
+
+    window.swapPlayer = function(side, starterIdx, benchIdx) {
+      const outP = state[side].starters[starterIdx];
+      const inP = state[side].bench[benchIdx];
+      state[side].starters[starterIdx] = { ...inP, x: outP.x, y: outP.y };
+      state[side].bench[benchIdx] = outP;
+      renderAll();
+    };
+
+    // 공 드래그
+    const ball = document.getElementById('ball');
+    ball.addEventListener('pointerdown', (e) => {
+      if (state.tool !== 'move') return;
+      e.stopPropagation();
+      const rect = pitch.getBoundingClientRect();
+      const onMove = (me) => {
+        ball.style.left = Math.max(2, Math.min(98, ((me.clientX - rect.left) / rect.width) * 100)) + '%';
+        ball.style.top = Math.max(3, Math.min(97, ((me.clientY - rect.top) / rect.height) * 100)) + '%';
+      };
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    // 화살표 드로잉
+    pitch.addEventListener('pointerdown', (e) => {
+      if (state.tool === 'move') return;
+      const rect = pitch.getBoundingClientRect();
+      const x1 = ((e.clientX - rect.left) / rect.width) * 100;
+      const y1 = ((e.clientY - rect.top) / rect.height) * 100;
+      const item = { type: state.tool, x1, y1, x2: x1, y2: y1 };
+      state.drawings.push(item);
+
+      const onMove = (me) => {
+        item.x2 = ((me.clientX - rect.left) / rect.width) * 100;
+        item.y2 = ((me.clientY - rect.top) / rect.height) * 100;
+        renderDrawings();
+      };
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    function renderDrawings() {
+      const defs = drawSvg.querySelector('defs').outerHTML;
+      const lines = state.drawings.map(d => {
+        const isPass = d.type === 'pass';
+        return `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}"
+          stroke="${isPass ? '#facc15' : '#38bdf8'}" stroke-width="0.65"
+          stroke-dasharray="${isPass ? '' : '1.6,1.2'}"
+          marker-end="url(#${isPass ? 'arrowSolid' : 'arrowDash'})" />`;
+      }).join('');
+      drawSvg.innerHTML = defs + lines;
+    }
+
+    // 툴바 버튼 연결
+    const setTool = (t) => {
+      state.tool = t;
+      ['toolMove','toolPass','toolRun'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById(t === 'move' ? 'toolMove' : t === 'pass' ? 'toolPass' : 'toolRun').classList.add('active');
+    };
+    document.getElementById('toolMove').onclick = () => setTool('move');
+    document.getElementById('toolPass').onclick = () => setTool('pass');
+    document.getElementById('toolRun').onclick = () => setTool('run');
+    document.getElementById('btnClearDraw').onclick = () => { state.drawings = []; renderDrawings(); };
+    document.getElementById('btnLanes').onclick = (e) => {
+      document.getElementById('lanes').classList.toggle('hidden');
+      e.target.classList.toggle('active');
+    };
+    document.getElementById('btnResetPos').onclick = () => { applyFormation('home'); applyFormation('away'); };
+
+    init();
+  </script>
+</body>
+</html>
