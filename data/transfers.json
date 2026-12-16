@@ -1,0 +1,12 @@
+{
+  "move": [
+    {
+      "player": "예시 선수명",
+      "to_league": "Premier League",
+      "to_team": "Tottenham"
+    }
+  ],
+  "remove": [
+    "5대 리그 밖으로 떠난 선수명 예시"
+  ]
+}
